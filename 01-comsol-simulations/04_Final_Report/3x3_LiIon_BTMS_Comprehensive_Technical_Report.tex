@@ -1,0 +1,473 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+
+\definecolor{navy}{HTML}{1B325F}
+\definecolor{crimson}{HTML}{B40000}
+\definecolor{cream}{HTML}{FFF6D6}
+\definecolor{goldline}{HTML}{C8A200}
+\definecolor{iceblue}{HTML}{EAF0FA}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=navy,
+    urlcolor=navy,
+    citecolor=navy
+}
+
+\titleformat{\section}{\Large\bfseries\color{crimson}}{\thesection.}{0.6em}{}[\color{navy}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{navy}{CART, IIT Delhi --- 3D CHT \& BTMS Optimization ($3\times 3$ 18650)}}
+\rhead{\small\textcolor{gray}{COMSOL Multiphysics 6.3}}
+\cfoot{\small Page \thepage}
+
+\begin{document}
+
+% =================== TITLE PAGE ===================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+    \includegraphics[width=2.1cm]{/Users/nileshkumarrajwade/.gemini/antigravity/brain/c9d037d1-8d03-4b09-8629-bb0924a88c64/scratch/iitd_logo.png}\\[0.45cm]
+    {\Large\bfseries Indian Institute of Technology Delhi \par}
+    \vspace{0.2cm}
+    {\large\bfseries\color{navy} Centre for Automotive Research and Tribology (CART) \par}
+    \vspace{1.2cm}
+    \rule{\textwidth}{1.5pt}\\[0.4cm]
+    {\LARGE\bfseries\color{crimson} 3D Conjugate Heat Transfer Modeling, Validation, and Parametric Optimization of an Air-Cooled $3\times 3$ Cylindrical 18650 Li-Ion Battery Module \par}
+    \vspace{0.3cm}
+    {\large\itshape\color{navy} Comprehensive Finite Element Simulation, Solver Diagnostics, Engineering Learnings, and Reference Technical Report \par}
+    \rule{\textwidth}{1.5pt}
+    \vspace{1.2cm}
+
+    \begin{tcolorbox}[colback=iceblue, colframe=navy, width=0.92\textwidth, arc=3mm]
+        \textbf{Executive Summary:} This technical report presents the complete 3D Conjugate Heat Transfer (CHT) computational modeling, audit, validation, and parametric optimization of an air-cooled $3\times 3$ cylindrical 18650 lithium-ion battery module in COMSOL Multiphysics 6.3, grounded on the benchmark methodology of Samarasinghe et al.\ (2020). Using a sequential two-step decoupled solver (Direct MUMPS Stationary Flow $\rightarrow$ Transient Heat Transfer) with orthotropic jelly-roll thermal conductivity $\mathbf{k} = \mathrm{diag}(1.5,\, 1.5,\, 30)\ \mathrm{W/(m\cdot K)}$, the model achieves mesh-independent convergence ($\varepsilon = 0.031\% < 1.0\%$) and resolves upstream-to-downstream heat accumulation, lateral flow-bypass phenomena, and multi-objective cooling-vs-pumping Pareto trade-offs across C-rates ($0.5\text{C}\text{--}7.5\text{C}$), inter-cell spacing ($1\text{--}7\ \mathrm{mm}$), heat transfer coefficients ($5\text{--}200\ \mathrm{W/(m^2\cdot K)}$), and coolant velocities ($0.05\text{--}0.50\ \mathrm{m/s}$).
+    \end{tcolorbox}
+
+    \vspace{1.0cm}
+    \begin{tabular}{ll}
+        \textbf{Prepared By:} & Nilesh Kumar Rajwade \,|\, 2025CTE2572 \\
+        \textbf{Under the Guidance of:} & Prof.\ Saurabh Saxena \\
+        \textbf{Software Platform:} & COMSOL Multiphysics 6.3 (CFD \& Heat Transfer Modules) \\
+        \textbf{Primary Benchmark:} & Samarasinghe, Lewis \& Kazilas (COMSOL Conf., 2020) \\
+        \textbf{Date:} & December 2026
+    \end{tabular}
+    \vfill
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =================== SECTION 1 ===================
+\section{Introduction, Motivation \& Literature Context}
+
+\subsection{Thermal Management Imperatives in EV/HEV Battery Packs}
+Lithium-ion batteries serve as the primary energy storage architecture for Electric Vehicles (EVs) and Hybrid Electric Vehicles (HEVs) owing to their high gravimetric/volumetric energy density, low self-discharge rate, and superior cycle efficiency. However, their electrochemical kinetics, cycle longevity, and operational safety are strictly bounded by thermal constraints:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Optimal Thermal Window:} Cell performance and longevity peak between $30\,^\circ\mathrm{C}$ and $40\,^\circ\mathrm{C}$ ($303.15\text{--}313.15\ \mathrm{K}$). Sustained operation above $45\,^\circ\mathrm{C}$ ($318.15\ \mathrm{K}$) accelerates Solid Electrolyte Interphase (SEI) growth and lithium plating, while temperatures above $80\text{--}120\,^\circ\mathrm{C}$ risk exothermic thermal runaway.
+    \item \textbf{Spatial Uniformity Limit ($\Delta T < 5\ \mathrm{K}$):} Within a multi-cell pack, cell-to-cell temperature differences exceeding $\Delta T = T_{\max} - T_{\min} > 5\ \mathrm{K}$ cause localized impedance divergence, uneven state-of-charge (SOC) drift, electrical imbalance, and premature pack capacity failure.
+    \item \textbf{Limitations of 0D Lumped Models:} While lumped capacitance models ($Bi < 0.1$) approximate single-cell mean temperatures, multi-cell arrays experience flow maldistribution, wake recirculation pockets, and cumulative air preheating along the streamwise axis, necessitating full 3D Conjugate Heat Transfer (CHT) CFD modeling.
+\end{itemize}
+
+\subsection{Literature Review \& Benchmark Scope}
+This project reproduces and rigorously extends the $3\times 3$ cylindrical 18650 cell matrix methodology published by Samarasinghe, Lewis, and Kazilas (2020), deliberately focusing on the manageable 9-cell matrix rather than the full 59-cell module so that high-resolution parametric optimization and solver diagnostics can be executed exhaustively. Table~\ref{tab:lit} summarizes key foundational works positioning this study.
+
+\begin{table}[H]
+\centering
+\caption{Summary of Key Literature \& Comparison with Current $3\times 3$ CHT Study}
+\label{tab:lit}
+\small
+\begin{tabular}{p{4.3cm} p{4.2cm} p{6.2cm}}
+\toprule
+\textbf{Study / Reference} & \textbf{Model Scope} & \textbf{Key Findings \& Relevance} \\
+\midrule
+Samarasinghe et al.\ (2020) [1] & 1D electrochemical + 3D CHT; 1 cell, $3\times 3$ matrix, 59-cell & Simulated 7.5C alternating pulse (peak $322\text{--}346\ \mathrm{K}$ in $3\times 3$); showed inter-cell spacing suppresses mutual heating. \\
+Newman \& Pals (1995) [2] & Analytical / lumped 1D thermal energy balance & Formulated fundamental Ohmic, polarization, and entropic heat generation terms in Li-ion cells. \\
+Wang et al.\ (2014) [3] & 24-cell ($1\times 24, 3\times 8, 4\times 6$) \& 19-cell hex CFD & Demonstrated cubic arrangements shorten airflow paths and minimize downstream thermal accumulation. \\
+Li, He \& Ma (2013) [5] & Wind tunnel + CFD on cylindrical packs & Characterized cross-flow wake stagnation and local Nusselt variation around cylindrical cell banks. \\
+\textbf{Current Work (2026)} & \textbf{$3\times 3$ 18650 Anisotropic 3D CHT (COMSOL 6.3)} & \textbf{Full parametric matrix (C-rate, $S_{\mathrm{gap}}$, $h$, $v_{\mathrm{in}}$), MUMPS decoupling, and cooling-vs-pumping Pareto optimization.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =================== SECTION 2 ===================
+\section{Module Geometry, Material Properties \& Mathematical Formulation}
+
+\subsection{Geometric Configuration}
+The computational domain comprises nine standard cylindrical 18650 Li-ion cells ($r_{\mathrm{cell}} = 9.0\ \mathrm{mm}$, $H_{\mathrm{cell}} = 65.0\ \mathrm{mm}$) arranged in a regular $3\times 3$ in-line matrix inside a rectangular forced-air cooling duct (Figure~\ref{fig:geom}). Flow enters along $+x$, lateral duct boundaries lie in $x\text{--}z$ symmetry planes with $2\ \mathrm{mm}$ clearance, and cell axes align along $z$. Table~\ref{tab:geom} details all physical parameters.
+
+\begin{table}[H]
+\centering
+\caption{Geometric, Material, and Operating Specifications of the $3\times 3$ Module}
+\label{tab:geom}
+\small
+\begin{tabular}{llp{3.6cm}p{5.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} & \textbf{Engineering Significance} \\
+\midrule
+Cell Format & --- & Cylindrical 18650 & $r_{\mathrm{cell}} = 9.0\ \mathrm{mm}$, $H_{\mathrm{cell}} = 65.0\ \mathrm{mm}$ \\
+Cell Active Volume & $V_{\mathrm{cell}}$ & $1.654 \times 10^{-5}\ \mathrm{m^3}$ & $\pi r_{\mathrm{cell}}^2 H_{\mathrm{cell}}$ \\
+Array Layout & --- & $3\times 3$ In-line Matrix & Domains 2--10 (3 streamwise rows $\times$ 3 cols) \\
+Baseline Inter-Cell Gap & $S_{\mathrm{gap}}$ & $2.0\ \mathrm{mm}$ (swept $1\text{--}7\ \mathrm{mm}$) & Surface-to-surface gap; pitch $P = 20.0\ \mathrm{mm}$ \\
+Duct Dimensions & $L \times W \times H$ & $100 \times 64 \times 65\ \mathrm{mm}$ & $15\ \mathrm{mm}$ upstream + array + $27\ \mathrm{mm}$ wake \\
+Cell Density & $\rho_{\mathrm{cell}}$ & $2700\ \mathrm{kg/m^3}$ & Homogenized active jelly-roll core \\
+Cell Heat Capacity & $C_{p,\mathrm{cell}}$ & $1100\ \mathrm{J/(kg\cdot K)}$ & Effective specific heat capacity \\
+Anisotropic Conductivity & $k_r,\, k_z$ & $1.5,\, 30.0\ \mathrm{W/(m\cdot K)}$ & $\mathbf{k} = \mathrm{diag}(k_r, k_r, k_z)$ across spiral layers vs.\ Cu/Al foils \\
+Nominal Capacity / $R_{\mathrm{int}}$ & $C_{\mathrm{nom}}, R_{\mathrm{int}}$ & $3.0\ \mathrm{Ah},\ 0.02\ \Omega$ & $I_{\mathrm{app}} = 3\,\mathrm{A}$ (1C), $6\,\mathrm{A}$ (2C baseline), $9\,\mathrm{A}$ (3C), $12\,\mathrm{A}$ (4C) \\
+Ambient / Inlet State & $T_{\mathrm{amb}}, p_{\mathrm{amb}}$ & $298.15\ \mathrm{K}\ (25\,^\circ\mathrm{C}),\ 1\ \mathrm{atm}$ & Baseline inlet air velocity $v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig01_COMSOL_Geometry.png}
+    \caption{3D CAD geometry of the $3\times 3$ cylindrical 18650 battery module inside the rectangular air duct ($S_{\mathrm{gap}} = 2\ \mathrm{mm}$, Domains 2--10 solid cells, Domain 1 air channel).}
+    \label{fig:geom}
+\end{figure}
+
+\subsection{Governing Equations \& Volumetric Heat Generation}
+Airflow in Domain 1 is governed by steady, weakly compressible Navier--Stokes continuity and momentum conservation:
+\begin{equation}
+    \nabla \cdot (\rho_{\mathrm{air}}\mathbf{u}) = 0, \qquad \rho_{\mathrm{air}}(\mathbf{u}\cdot\nabla)\mathbf{u} = -\nabla p + \nabla \cdot \left[\mu_{\mathrm{air}}\left(\nabla\mathbf{u} + (\nabla\mathbf{u})^T\right)\right]
+\end{equation}
+Transient conjugate heat transfer across the fluid domain (Domain 1) and solid active cell cores (Domains 2--10) solves coupled energy conservation:
+\begin{equation}
+    \rho_{\mathrm{air}} C_{p,\mathrm{air}} \left(\frac{\partial T}{\partial t} + \mathbf{u}\cdot\nabla T\right) = \nabla\cdot(k_{\mathrm{air}}\nabla T), \qquad \rho_{\mathrm{cell}} C_{p,\mathrm{cell}} \frac{\partial T}{\partial t} = \nabla\cdot(\mathbf{k}_{\mathrm{cell}}\nabla T) + Q_{\mathrm{vol}}
+\end{equation}
+where $\mathbf{k}_{\mathrm{cell}} = \mathrm{diag}(k_r, k_r, k_z)$ captures radial thermal resistance across alternating separator/electrode wraps ($k_r = 1.5\ \mathrm{W/(m\cdot K)}$) versus rapid axial conduction along continuous metallic current collectors ($k_z = 30.0\ \mathrm{W/(m\cdot K)}$). Internal Joule dissipation scales quadratically with applied current:
+\begin{equation}
+    P_{\mathrm{loss}} = I_{\mathrm{app}}^2 R_{\mathrm{int}}, \qquad Q_{\mathrm{vol}} = \frac{I_{\mathrm{app}}^2 R_{\mathrm{int}}}{\pi r_{\mathrm{cell}}^2 H_{\mathrm{cell}}}
+\end{equation}
+Boundary conditions enforce uniform normal velocity $v_{\mathrm{in}}$ and temperature $T_{\mathrm{amb}} = 298.15\ \mathrm{K}$ at $x = -15\ \mathrm{mm}$, zero static gauge pressure ($p = 0\ \mathrm{Pa}$) and convective outflow at $x = 85\ \mathrm{mm}$, symmetry on lateral duct walls ($y = -2,\, 62\ \mathrm{mm}$), no-slip walls on cell surfaces and top/bottom plates, and thermal insulation on top/bottom cell caps ($z = 0,\, 65\ \mathrm{mm}$).
+
+% =================== SECTION 3 ===================
+\section{Solver Architecture, Model Audit \& Troubleshooting Learnings}
+
+\subsection{Two-Step Decoupled CHT Strategy \& Direct MUMPS}
+Simultaneous fully coupled transient non-isothermal Navier--Stokes solves suffer from severe nonlinear stiffness and excessive memory overhead. Because the air temperature rise ($\Delta T_{\mathrm{air}} < 15\ \mathrm{K}$ at 2C) produces minimal density variation ($\Delta\rho/\rho < 5\%$), forced advection dominates buoyancy. Consequently, the study employs a sequential two-step pipeline:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Step 1 (Stationary Flow, \texttt{spf} only):} Solves steady 3D momentum and continuity using the \textbf{Direct MUMPS LU solver}. Standard iterative solvers (GCRO-DR with Algebraic Multigrid) stagnated around residuals of $10^{-1}$ due to high-aspect-ratio prism boundary layers in the $2\ \mathrm{mm}$ inter-cell gaps; Direct MUMPS bypasses conditioning stiffness and converges cleanly in $\approx 11\text{--}15$ Newton iterations.
+    \item \textbf{Step 2 (Time-Dependent Thermal, \texttt{ht} only, $0\text{--}1800\ \mathrm{s}$):} Freezes the Step 1 velocity field $\mathbf{u}$ via Non-Isothermal Flow coupling and integrates transient solid-fluid energy conservation using Backward Differentiation Formula (BDF) time-stepping in $\approx 31\ \mathrm{s}$.
+\end{enumerate}
+
+\subsection{Critical Audit Findings from Original \texttt{.mph} Model}
+Inspecting and benchmarking the initial \texttt{3*3\_3D\_COMSOL.mph} model before running full parametric sweeps uncovered four critical engineering findings (Table~\ref{tab:audit}) that were resolved in the validated \texttt{3x3\_Battery\_CHT\_Validated.mph} baseline:
+
+\begin{table}[H]
+\centering
+\caption{Diagnostic Audit \& Resolution of Issues in Original \texttt{3*3\_3D\_COMSOL.mph}}
+\label{tab:audit}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{3.4cm} p{4.5cm} p{5.5cm}}
+\toprule
+\textbf{Observed Symptom} & \textbf{Verified Root Cause} & \textbf{Corrective Action \& Verification} \\
+\midrule
+\texttt{tbl1} reported flat $293.150\ \mathrm{K}$ across $0\text{--}1800\ \mathrm{s}$ & Stale cached table from pre-solve model state; \texttt{dset1} actually held $302.19\text{--}310.78\ \mathrm{K}$ at $1500\ \mathrm{s}$. & Re-evaluated derived \texttt{MaxVolume} / \texttt{MinVolume} directly on solved \texttt{dset1}. \\
+Baseline solved from $293.15\ \mathrm{K}$ instead of $T_{\mathrm{amb}} = 298.15\ \mathrm{K}$ & \texttt{ht/init1} (\texttt{Tinit}) and \texttt{ht/ifl1} (\texttt{Tustr}) remained at COMSOL default $293.15\ \mathrm{K}$. & Explicitly assigned \texttt{Tinit = T\_amb} and \texttt{Tustr = T\_amb} ($298.15\ \mathrm{K}$); verified $t=0$ starts at $298.150\ \mathrm{K}$. \\
+Isotropic cell conductivity ($k = 1.5\ \mathrm{W/(m\cdot K)}$) & \texttt{mat2} used scalar \texttt{k\_r}, omitting \texttt{k\_z = 30 W/(m*K)}. & Configured diagonal tensor $\mathrm{diag}(k_r, k_r, k_z)$ in \texttt{mat2}; axial uniformity improved. \\
+Steady laminar stall at $v_{\mathrm{in}} \ge 0.30\ \mathrm{m/s}$ & Gap jets $> 2.25\ \mathrm{m/s}$ enter transitional wake vortex shedding ($Re_{\mathrm{gap}} > 2500$). & Switched high-velocity branch ($v_{\mathrm{in}} \ge 0.20\ \mathrm{m/s}$) to RANS $k\text{-}\varepsilon$ with pseudo-time stepping. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =================== SECTION 4 ===================
+\section{Mesh Independence \& Numerical Verification}
+
+Four physics-controlled mesh resolutions were constructed by scaling the CFD domain sizing parameters (\texttt{size1}, \texttt{size2}) while retaining wall boundary-layer prism inflation (\texttt{bl1}) and corner refinement (\texttt{cr1}). Table~\ref{tab:mesh} and Figure~\ref{fig:mesh} summarize the grid convergence behavior at baseline 2C ($I_{\mathrm{app}} = 6\ \mathrm{A}$, $v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$).
+
+\begin{table}[H]
+\centering
+\caption{Mesh Independence Verification at 2C Baseline ($v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$, $S_{\mathrm{gap}} = 2\ \mathrm{mm}$)}
+\label{tab:mesh}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Mesh Level} & \textbf{Elements} & \textbf{Flow DOFs} & \textbf{$T_{\max}(1500\text{ s})$ [K]} & \textbf{$T_{\max}(1800\text{ s})$ [K]} & \textbf{$\Delta P$ [Pa]} & \textbf{Rel.\ Error $\varepsilon$} \\
+\midrule
+    Coarse & 62,029 & 153,443 & 315.56 & 317.88 & 0.7624 & 0.086\% \\
+    Normal (Baseline) & 107,356 & 251,696 & 315.73 & 318.14 & 0.7200 & 0.031\% \\
+    Fine & 173,270 & 390,419 & 315.83 & 318.28 & 0.7005 & 0.000\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig02_Mesh_Independence.png}
+    \caption{Asymptotic convergence of peak cell temperature $T_{\max}$ and duct pressure drop $\Delta P$ across mesh refinements, confirming discretization error $\varepsilon = 0.031\% \ll 1.0\%$.}
+    \label{fig:mesh}
+\end{figure}
+
+Between the Normal ($107,356$ elements) and Fine ($173,270$ elements) grids, $T_{\max}(1500\ \mathrm{s})$ shifts by only $0.098\ \mathrm{K}$ ($\varepsilon = 0.031\% < 1.0\%$). Therefore, the Normal mesh provides verified numerical fidelity at balanced computational cost for all subsequent parametric sweeps.
+
+% =================== SECTION 5 ===================
+\section{Baseline Thermal Validation, Transient Behavior \& Flow Physics}
+
+\subsection{1C vs.\ 2C 3D Temperature Contours \& Literature Validation}
+Figures~\ref{fig:1c} and~\ref{fig:2c} compare the 3D cell surface temperature contours at $t = 1500\ \mathrm{s}$ for 1C ($I_{\mathrm{app}} = 3\ \mathrm{A}$, $P_{\mathrm{loss}} = 0.18\ \mathrm{W/cell}$) and 2C ($I_{\mathrm{app}} = 6\ \mathrm{A}$, $P_{\mathrm{loss}} = 0.72\ \mathrm{W/cell}$) under $v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$ air cooling from $T_{\mathrm{amb}} = 298.15\ \mathrm{K}$.
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{1C Performance:} Peak cell temperature reaches only $302.55\ \mathrm{K}$ ($29.40\,^\circ\mathrm{C}$), with $\Delta T = 2.11\ \mathrm{K}$, confirming effortless thermal control under mild discharge.
+    \item \textbf{2C Validation:} Cells span $307.29\ \mathrm{K}$ (Row 1, Col 3) to $315.80\ \mathrm{K}$ (Row 3, Col 2) at $1500\ \mathrm{s}$ ($318.23\ \mathrm{K}$ at $1800\ \mathrm{s}$), showing clear upstream-to-downstream convective heat accumulation.
+    \item \textbf{Reconciliation with Samarasinghe et al.\ (2020):} Samarasinghe et al.\ reported $322\text{--}346\ \mathrm{K}$ at $t = 1500\ \mathrm{s}$ because their model imposed a high-rate \textbf{7.5C alternating charge/discharge cycle} ($I_{\mathrm{app}} = 22.5\ \mathrm{A}$, $P_{\mathrm{loss}} = 10.125\ \mathrm{W/cell}$---over $14\times$ the volumetric heat of 2C continuous discharge). Testing continuous 7.5C in our model yields $558.78\ \mathrm{K}$, confirming that the benchmark paper's 600 s cyclic duty with rest intervals prevented runaway while preserving the exact $Q \propto I^2$ physical trend.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig03_COMSOL_1C_Temp_Contours_1500s.png}
+        \caption{1C discharge ($3\ \mathrm{A}$, $1500\ \mathrm{s}$): $300.44\text{--}302.55\ \mathrm{K}$.}
+        \label{fig:1c}
+    \end{minipage}\hfill
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig04_COMSOL_2C_Temp_Streamlines_1500s.png}
+        \caption{2C baseline ($6\ \mathrm{A}$, $1500\ \mathrm{s}$): $307.29\text{--}315.80\ \mathrm{K}$ + streamlines.}
+        \label{fig:2c}
+    \end{minipage}
+\end{figure}
+
+\subsection{Transient Evolution \& Cell-by-Cell Matrix (Hotspot Analysis)}
+Figure~\ref{fig:trans} plots the transient evolution of Row 1, Row 2, Row 3 peaks, $T_{\min}$, outlet air temperature, and pack $\Delta T(t)$ from $0\text{ to }1800\ \mathrm{s}$, while Figure~\ref{fig:heat} and Table~\ref{tab:cells} resolve all nine individual cells.
+At $t = 965\ \mathrm{s}$, $\Delta T(t)$ crosses the $5\ \mathrm{K}$ uniformity threshold, reaching $8.50\ \mathrm{K}$ at $1500\ \mathrm{s}$ and $10.32\ \mathrm{K}$ at $1800\ \mathrm{s}$. Critically, the hotspot is \textbf{Domain 9 (Row 3, Col 2---center trailing cell)} at $315.80\ \mathrm{K}$, which is $6.18\ \mathrm{K}$ hotter than Row 1 Center and $1.42\ \mathrm{K}$ hotter than Row 3 Col 1.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig05_Transient_Tmax_vs_Time.png}
+    \caption{Transient thermal rise across rows and evolution of module non-uniformity $\Delta T(t)$ over $0\text{--}1800\ \mathrm{s}$ at 2C, $v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$.}
+    \label{fig:trans}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.66\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig14_Cell_Matrix_Heatmap.png}
+    \caption{Cell-by-cell peak temperature heatmap across the $3\times 3$ matrix at $t = 1500\ \mathrm{s}$ (with $1800\ \mathrm{s}$ values in parentheses).}
+    \label{fig:heat}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Per-Cell Temperature Breakdown Across the $3\times 3$ Matrix (2C, $v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$)}
+\label{tab:cells}
+\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{Domain} & \textbf{Grid Pos.} & \textbf{Center $(x,y)$ [mm]} & \textbf{$T_{\min}(1500)$} & \textbf{$T_{\mathrm{avg}}(1500)$} & \textbf{$T_{\max}(1500)$} & \textbf{$T_{\max}(1800)$} & \textbf{Status} \\
+\midrule
+    Domain 2 & Row 1, Col 1 & (9, 9) & 307.93 & 308.64 & 309.33 & 310.19 & --- \\
+    Domain 3 & Row 1, Col 2 & (9, 29) & 308.18 & 308.96 & 309.62 & 310.55 & --- \\
+    Domain 4 & Row 1, Col 3 & (9, 49) & 307.29 & 308.09 & 308.66 & 309.39 & Coolest \\
+    Domain 5 & Row 2, Col 1 & (29, 9) & 311.42 & 312.17 & 312.61 & 314.17 & --- \\
+    Domain 6 & Row 2, Col 2 & (29, 29) & 312.24 & 312.87 & 313.34 & 315.07 & --- \\
+    Domain 7 & Row 2, Col 3 & (29, 49) & 311.79 & 312.43 & 312.88 & 314.48 & --- \\
+    Domain 8 & Row 3, Col 1 & (49, 9) & 313.27 & 314.08 & 314.37 & 316.42 & --- \\
+    Domain 9 & Row 3, Col 2 & (49, 29) & 315.17 & 315.58 & 315.80 & 318.23 & Hotspot \\
+    Domain 10 & Row 3, Col 3 & (49, 49) & 314.36 & 314.85 & 315.09 & 317.32 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Aerodynamic Flow Physics \& Conjugate Coupling Mechanism}
+Figures~\ref{fig:vel} and~\ref{fig:comb} reveal the fluid-dynamic root cause of Domain 9's peak temperature. Entering at $0.10\ \mathrm{m/s}$, air experiences Venturi acceleration through the $2\ \mathrm{mm}$ inter-cell gaps ($\sim 0.4\ \mathrm{m/s}$) and even stronger acceleration along the lateral $2\ \mathrm{mm}$ symmetry bypass walls ($U_{\max} = 1.144\ \mathrm{m/s}$). Because outer-column cells (Cols 1 and 3) sit adjacent to these high-speed bypass corridors while center cells (Col 2) sit in low-velocity recirculation wakes ($< 0.05\ \mathrm{m/s}$) fed by air already preheated to $\sim 312\ \mathrm{K}$, Domain 9 experiences the weakest local convective driving potential.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig10_COMSOL_Velocity_Slice_z32_5mm.png}
+        \caption{2D mid-plane ($z = 32.5\ \mathrm{mm}$) velocity magnitude $|\mathbf{u}|$ ($\mathrm{m/s}$).}
+        \label{fig:vel}
+    \end{minipage}\hfill
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig11_COMSOL_Combined_Velocity_Temp_3D.png}
+        \caption{Combined 3D solid cell temperature, mid-plane velocity slice, and flow vectors.}
+        \label{fig:comb}
+    \end{minipage}
+\end{figure}
+
+% =================== SECTION 6 ===================
+\section{Parametric Optimization Studies (Studies A--D)}
+
+\subsection{Study A: Discharge C-Rate Escalation ($0.5\text{C}\text{--}7.5\text{C}$)}
+Table~\ref{tab:crate} and Figures~\ref{fig:cr_t}--\ref{fig:cr_dt} quantify thermal escalation under quadratic Ohmic heating ($Q_{\mathrm{vol}} \propto I_{\mathrm{app}}^2$). Doubling current from 2C to 4C quadruples cell heat dissipation from $0.72\ \mathrm{W}$ to $2.88\ \mathrm{W}$, driving $T_{\max}(1500\ \mathrm{s})$ to $369.61\ \mathrm{K}$ ($96.46\,^\circ\mathrm{C}$) and $\Delta T$ to $35.07\ \mathrm{K}$. Under $v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$ forced air cooling, only $\le 1\text{C}$ meets both $T_{\max} < 313.15\ \mathrm{K}$ and $\Delta T < 5\ \mathrm{K}$; 2C sits at the upper boundary, while 3C and 4C demand substantially stronger active cooling.
+
+\begin{table}[H]
+\centering
+\caption{Study A: Thermal Escalation Across Discharge C-Rates ($v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$, $S_{\mathrm{gap}} = 2\ \mathrm{mm}$)}
+\label{tab:crate}
+\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{C-Rate} & \textbf{$I_{\mathrm{app}}$ [A]} & \textbf{$P_{\mathrm{loss}}$ [W/cell]} & \textbf{$Q_{\mathrm{vol}}$ [$\mathrm{W/m^3}$]} & \textbf{$T_{\max}(1500)$} & \textbf{$T_{\min}(1500)$} & \textbf{$\Delta T(1500)$} & \textbf{$T_{\max}(1800)$} \\
+\midrule
+    0.5C (---) & 1.5 & 0.045 & 2,721 & 299.25 & 298.72 & 0.53 & 299.40 \\
+    1C (---) & 3.0 & 0.180 & 10,882 & 302.55 & 300.44 & 2.11 & 303.15 \\
+    2C (Baseline) & 6.0 & 0.720 & 43,530 & 315.80 & 307.29 & 8.50 & 318.23 \\
+    3C (---) & 9.0 & 1.620 & 97,942 & 338.05 & 318.67 & 19.38 & 343.62 \\
+    4C (---) & 12.0 & 2.880 & 174,118 & 369.61 & 334.54 & 35.07 & 379.73 \\
+    7.5C (Lit. Ref.) & 22.5 & 10.125 & 612,134 & 558.78 & 424.48 & 134.30 & 598.52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig06_Tmax_vs_CRate.png}
+        \caption{Peak temperature $T_{\max}$ vs.\ C-rate.}
+        \label{fig:cr_t}
+    \end{minipage}\hfill
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig07_DeltaT_vs_CRate.png}
+        \caption{Module non-uniformity $\Delta T$ vs.\ C-rate.}
+        \label{fig:cr_dt}
+    \end{minipage}
+\end{figure}
+
+\subsection{Study B: Inter-Cell Spacing Optimization ($S_{\mathrm{gap}} = 1\text{--}7\ \mathrm{mm}$)}
+Table~\ref{tab:spacing} and Figure~\ref{fig:sp} evaluate packaging compactness versus aero-thermal performance at 2C, $v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$. Tight spacing ($1\ \mathrm{mm}$) chokes interior passages, inflating $\Delta P$ to $1.310\ \mathrm{Pa}$ and pushing $T_{\max}$ to $317.93\ \mathrm{K}$ ($\Delta T = 9.97\ \mathrm{K}$). Expanding $S_{\mathrm{gap}}$ to $3\text{--}5\ \mathrm{mm}$ lowers $T_{\max}$ to $314.00\ \mathrm{K}$, slashes $\Delta T$ by $41\%$ (to $5.84\ \mathrm{K}$), and cuts $\Delta P$ by $83\%$ (to $0.219\ \mathrm{Pa}$). Beyond $5\ \mathrm{mm}$, however, $T_{\max}$ rebounds slightly ($314.56\ \mathrm{K}$ at $7\ \mathrm{mm}$) because wider gaps weaken local Venturi jet velocity while enlarging module footprint by $+73\%$ ($32.49 \rightarrow 56.25\ \mathrm{cm^2}$). Thus, \textbf{$S_{\mathrm{gap}} = 3\text{--}5\ \mathrm{mm}$} defines the geometric design optimum.
+
+\begin{table}[H]
+\centering
+\caption{Study B: Effect of Inter-Cell Spacing $S_{\mathrm{gap}}$ at 2C, $v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$}
+\label{tab:spacing}
+\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{cccccccc}
+\toprule
+\textbf{$S_{\mathrm{gap}}$ [mm]} & \textbf{Pitch [mm]} & \textbf{Duct [mm]} & \textbf{$T_{\max}(1500)$ [K]} & \textbf{$\Delta T(1500)$ [K]} & \textbf{$T_{\max}(1800)$ [K]} & \textbf{$\Delta P$ [Pa]} & \textbf{Area [$\mathrm{cm^2}$]} \\
+\midrule
+    1.0 & 19.0 & 61$\times$97 & 317.93 & 9.97 & 321.12 & 1.3102 & 32.49 \\
+    2.0 & 20.0 & 64$\times$100 & 315.80 & 8.50 & 318.23 & 0.7136 & 36.00 \\
+    3.0 & 21.0 & 67$\times$103 & 314.61 & 7.18 & 316.72 & 0.4458 & 39.69 \\
+    5.0 & 23.0 & 73$\times$109 & 314.00 & 5.84 & 316.00 & 0.2195 & 47.61 \\
+    7.0 & 25.0 & 79$\times$115 & 314.56 & 5.89 & 316.74 & 0.1368 & 56.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig08_Tmax_vs_Cell_Spacing.png}
+    \caption{Trade-off between inter-cell spacing $S_{\mathrm{gap}}$, peak temperature $T_{\max}$, spatial uniformity $\Delta T$, and pressure drop $\Delta P$.}
+    \label{fig:sp}
+\end{figure}
+
+\subsection{Study C: Convective Heat Transfer Coefficient ($h = 5\text{--}200\ \mathrm{W/(m^2\cdot K)}$)}
+To establish technology boundaries between natural air, forced air, and liquid cooling, Table~\ref{tab:htc} and Figure~\ref{fig:htc} map cell response across uniform surface $h$ from $5$ to $200\ \mathrm{W/(m^2\cdot K)}$. Forced air ($h = 20\text{--}50\ \mathrm{W/(m^2\cdot K)}$) keeps 2C and 3C below $318\ \mathrm{K}$, whereas 4C continuous discharge requires $h \ge 50\text{--}75\ \mathrm{W/(m^2\cdot K)}$ (liquid cold-plate or dielectric immersion territory). Moreover, above $h \approx 75\ \mathrm{W/(m^2\cdot K)}$, internal radial conduction resistance ($k_r = 1.5\ \mathrm{W/(m\cdot K)}$) becomes rate-limiting, saturating internal core-to-surface $\Delta T_{\mathrm{rad}}$ at $0.61\ \mathrm{K}$ (2C) and $2.45\ \mathrm{K}$ (4C).
+
+\begin{table}[H]
+\centering
+\caption{Study C: Convective HTC Sensitivity Across 2C, 3C, and 4C ($t = 1500\ \mathrm{s}$)}
+\label{tab:htc}
+\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{$h$ [$\mathrm{W/(m^2\cdot K)}$] (Regime)} & \textbf{2C $T_{\max}$ [K]} & \textbf{3C $T_{\max}$ [K]} & \textbf{4C $T_{\max}$ [K]} & \textbf{2C $\Delta T_{\mathrm{rad}}$ [K]} & \textbf{4C $\Delta T_{\mathrm{rad}}$ [K]} \\
+\midrule
+    5 (Natural Conv.) & 315.10 & 336.28 & 365.94 & 0.26 & 1.05 \\
+    10 (Natural Conv.) & 311.60 & 328.44 & 352.03 & 0.41 & 1.65 \\
+    20 (Forced Air) & 307.32 & 318.82 & 334.90 & 0.55 & 2.20 \\
+    35 (Forced Air) & 304.15 & 311.67 & 322.19 & 0.60 & 2.42 \\
+    50 (Forced Air) & 302.59 & 308.15 & 315.93 & 0.61 & 2.45 \\
+    100 (High-Flux / Liquid) & 300.66 & 303.80 & 308.20 & 0.61 & 2.45 \\
+    200 (High-Flux / Liquid) & 299.69 & 301.62 & 304.33 & 0.61 & 2.44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig09_Tmax_vs_HTC.png}
+    \caption{Peak temperature sensitivity to effective heat transfer coefficient $h$ across 2C, 3C, and 4C loads, delineating natural, forced-air, and liquid cooling regimes.}
+    \label{fig:htc}
+\end{figure}
+
+\subsection{Study D: Coolant Velocity, Hydraulic Drag \& BTMS Pareto Trade-Off}
+Table~\ref{tab:vel} and Figures~\ref{fig:dp}--\ref{fig:pareto} quantify cooling effectiveness against hydraulic pressure drop ($\Delta P = p_{\mathrm{in}} - p_{\mathrm{out}}$) and parasitic fan pumping power ($W_{\mathrm{pump}} = \Delta P \cdot A_{\mathrm{inlet}} \cdot v_{\mathrm{in}}$). Increasing $v_{\mathrm{in}}$ follows quadratic cross-flow drag ($\Delta P \propto v_{\mathrm{in}}^{1.7\text{--}2.0}$) and nearly cubic pumping power ($W_{\mathrm{pump}} \propto v_{\mathrm{in}}^{2.7\text{--}3.0}$). Simultaneously, thermal marginal returns flatten once external convection outpaces internal radial conduction ($k_r = 1.5\ \mathrm{W/(m\cdot K)}$), pinpointing an optimal Pareto operating knee around \textbf{$v_{\mathrm{in}} = 0.20\text{--}0.30\ \mathrm{m/s}$}, where $T_{\max}(1500\ \mathrm{s}) \le 311.89\ \mathrm{K}$ ($38.7\,^\circ\mathrm{C}$, safely within $30\text{--}40\,^\circ\mathrm{C}$) at only $2.10\text{--}7.71\ \mathrm{mW}$ pumping penalty; tightening $\Delta T < 5\ \mathrm{K}$ requires $v_{\mathrm{in}} \ge 0.40\ \mathrm{m/s}$ ($16.84\ \mathrm{mW}$).
+
+\begin{table}[H]
+\centering
+\caption{Study D: Coolant Velocity Sweep ($I_{\mathrm{app}} = 6\ \mathrm{A}$ [2C], $S_{\mathrm{gap}} = 2\ \mathrm{mm}$)}
+\label{tab:vel}
+\footnotesize\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{$v_{\mathrm{in}}$ [m/s] (Model)} & \textbf{$Re_D$} & \textbf{$U_{\max}$ [m/s]} & \textbf{$\Delta P$ [Pa]} & \textbf{$W_{\mathrm{pump}}$ [mW]} & \textbf{$T_{\max}(1500)$} & \textbf{$\Delta T(1500)$} & \textbf{$T_{\max}(1800)$} \\
+\midrule
+    0.05 (Laminar) & 57.7 & 0.59 & 0.2218 & 0.0461 & 318.68 & 8.55 & 322.26 \\
+    0.10 (Laminar) & 115.4 & 1.14 & 0.7136 & 0.2969 & 315.80 & 8.50 & 318.23 \\
+    0.15 (Laminar) & 173.1 & 1.70 & 1.4811 & 0.9242 & 313.52 & 7.81 & 315.23 \\
+    0.20 (Laminar) & 230.8 & 2.25 & 2.5195 & 2.0962 & 311.75 & 7.11 & 312.98 \\
+    0.20 (RANS k-eps) & 230.8 & 2.25 & 3.1845 & 2.6495 & 313.81 & 5.61 & 315.77 \\
+    0.30 (RANS k-eps) & 346.2 & 3.23 & 6.1763 & 7.7080 & 311.89 & 5.33 & 313.30 \\
+    0.40 (RANS k-eps) & 461.5 & 4.19 & 10.1186 & 16.8373 & 310.50 & 4.99 & 311.56 \\
+    0.50 (RANS k-eps) & 576.9 & 5.12 & 15.0191 & 31.2398 & 309.45 & 4.71 & 310.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig12_DeltaP_vs_Velocity.png}
+        \caption{Duct pressure drop $\Delta P$ vs.\ inlet velocity $v_{\mathrm{in}}$.}
+        \label{fig:dp}
+    \end{minipage}\hfill
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig13_Cooling_vs_Pumping_Pareto.png}
+        \caption{Pareto trade-off: $T_{\max}$ vs.\ fan pumping power $W_{\mathrm{pump}}$.}
+        \label{fig:pareto}
+    \end{minipage}
+\end{figure}
+
+% =================== SECTION 7 ===================
+\section{Key Findings, Technical Q\&A \& Future Work}
+
+\subsection{Summary of Key Engineering Findings \& Learnings}
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Model Fidelity Matters:} Aligning initial/inlet temperature ($T_{\mathrm{amb}} = 298.15\ \mathrm{K}$) and orthotropic conductivity $\mathrm{diag}(1.5, 1.5, 30)\ \mathrm{W/(m\cdot K)}$ eliminated baseline offsets and accurately captured axial vs.\ radial heat spreading.
+    \item \textbf{Bypass Flow Dictates Hotspot Location:} Even in a symmetric $3\times 3$ array, lateral boundary clearance causes high-speed bypass jets ($1.14\ \mathrm{m/s}$), leaving Domain 9 (Row 3 Center) in a preheated wake at $315.80\ \mathrm{K}$.
+    \item \textbf{Design Optimization Rule:} Pairing $S_{\mathrm{gap}} = 3\text{--}5\ \mathrm{mm}$ with $v_{\mathrm{in}} = 0.20\text{--}0.30\ \mathrm{m/s}$ achieves $T_{\max} < 312\ \mathrm{K}$ at minimal fan power ($2.10\text{--}7.71\ \mathrm{mW}$) and low hydraulic drag.
+    \item \textbf{Numerical Solver Insight:} Decoupling flow and thermal steps with Direct MUMPS LU eliminated iterative stagnation on high-aspect-ratio prism meshes, while RANS $k\text{-}\varepsilon$ bridged steady-laminar wake oscillations above $v_{\mathrm{in}} = 0.20\ \mathrm{m/s}$.
+\end{enumerate}
+
+\subsection{Technical Reference Q\&A (Placement \& Viva Preparation)}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Q1 (Anisotropy):} \textit{Why define anisotropic conductivity?} --- Spiral jelly-roll layers force radial heat across low-$k$ polymer separators ($k_r = 1.5\ \mathrm{W/(m\cdot K)}$), whereas axial heat conducts along continuous Cu/Al foils ($k_z = 30\ \mathrm{W/(m\cdot K)}$). Isotropic assumptions underestimate core gradients.
+    \item \textbf{Q2 (Downstream Heating):} \textit{Why are trailing rows hotter?} --- Bulk air warms sequentially ($T_{\mathrm{fluid}}(x) = T_{\mathrm{in}} + q_{\mathrm{cum}}/(\dot{m}C_p)$), lowering $(T_{\mathrm{cell}} - T_{\mathrm{fluid}})$, while wake separation behind Row 1/2 creates stagnant pockets.
+    \item \textbf{Q3 (Biot Number):} \textit{Why 3D CHT instead of 0D lumped?} --- Although $Bi = h L_c / k_r$ for a single cell in gentle air is modest, multi-cell arrays exhibit strong wake shedding, lateral bypass, and $8.5\ \mathrm{K}$ pack $\Delta T$ that 0D models cannot resolve.
+    \item \textbf{Q4 (Pareto Knee):} \textit{How to balance cooling vs.\ fan power?} --- $W_{\mathrm{pump}} \propto v_{\mathrm{in}}^3$ while $h \propto v_{\mathrm{in}}^{0.6\text{--}0.8}$ and internal $k_r$ caps heat rejection; the optimal point sits right at the knee ($v_{\mathrm{in}} = 0.20\text{--}0.30\ \mathrm{m/s}$).
+    \item \textbf{Q5 (Literature Comparison):} \textit{Why did Samarasinghe et al.\ reach $346\ \mathrm{K}$?} --- They applied a $7.5\text{C}$ ($22.5\ \mathrm{A}$) pulse cycle ($10.125\ \mathrm{W/cell}$, $>14\times$ the $0.72\ \mathrm{W/cell}$ of 2C continuous), consistent with $Q \propto I^2 R$.
+\end{itemize}
+
+\subsection{Future Scope}
+Future extensions include coupling experimentally calibrated $R_{\mathrm{int}}(\mathrm{SOC}, T)$ from HPPC characterization, adding flow-directing baffles or staggered cell layouts to suppress lateral bypass ($\Delta T < 3\ \mathrm{K}$), and transitioning to dielectric liquid cold plates for $\ge 3\text{C}$ fast-charging duty cycles.
+
+\section*{References}
+\begin{enumerate}[leftmargin=1.8em]
+    \item H.\ D.\ T.\ G.\ Samarasinghe, S.\ Lewis, and M.\ Kazilas, ``Thermal and Heat Transfer Modeling of Lithium-Ion Battery Module during the Discharge Cycle,'' Brunel University London \& TWI Ltd., COMSOL Conference, 2020.
+    \item J.\ Newman and C.\ Pals, ``Thermal modelling of the lithium/polymer battery---I. Discharge behaviour of a single cell,'' \textit{Journal of The Electrochemical Society}, vol.\ 142, no.\ 1, pp.\ 5--12, 1995.
+    \item T.\ Wang, K.\ J.\ Tseng, J.\ Zhao, and Z.\ Wei, ``Thermal investigation of lithium-ion battery module with different cell arrangement structures and forced air-cooling strategies,'' \textit{Applied Energy}, vol.\ 134, pp.\ 229--238, 2014.
+    \item H.\ Liu, Z.\ Wei, W.\ He, and J.\ Zhao, ``Thermal issues about Li-ion batteries and recent progress in battery thermal management systems: A review,'' \textit{Energy Conversion and Management}, vol.\ 150, pp.\ 304--330, 2017.
+    \item X.\ Li, F.\ He, and L.\ Ma, ``Thermal management of cylindrical batteries investigated using wind tunnel testing and CFD simulation,'' \textit{Journal of Power Sources}, vol.\ 238, pp.\ 395--402, 2013.
+\end{enumerate}
+
+\end{document}

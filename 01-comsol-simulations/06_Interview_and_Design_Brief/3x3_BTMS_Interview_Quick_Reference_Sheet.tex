@@ -1,0 +1,108 @@
+\documentclass[10.2pt,a4paper]{article}
+\usepackage[margin=0.68in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{array}
+
+\definecolor{deepnavy}{HTML}{122B49}
+\definecolor{tealhead}{HTML}{0B6B82}
+\definecolor{mintbar}{HTML}{E6F2F5}
+\definecolor{cream}{HTML}{FFF8DC}
+\definecolor{goldborder}{HTML}{C99A00}
+\definecolor{alertyellow}{HTML}{FFF200}
+\definecolor{crimson}{HTML}{A61C1C}
+\definecolor{slate}{HTML}{4A5568}
+
+\hypersetup{colorlinks=true, linkcolor=deepnavy, urlcolor=tealhead, citecolor=deepnavy}
+\titleformat{\section}{\large\bfseries\color{deepnavy}}{\thesection.}{0.5em}{}[\color{tealhead}\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{tealhead}}{\thesubsection}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{slate}{BTMS Interview \& Design Brief --- IIT Delhi (CART)}}
+\rhead{\small\textcolor{slate}{Nilesh Kumar Rajwade (2025CTE2572)}}
+\cfoot{\small\textcolor{slate}{Engineering Systems Framework: Heat Generation $\rightarrow$ COMSOL 3D CHT $\rightarrow$ Thermal \& Flow Field $\rightarrow$ Pareto Optimization \quad|\quad Page \thepage}}
+
+\pagestyle{empty}
+\begin{document}
+
+\noindent
+\begin{tcolorbox}[colback=deepnavy, colframe=deepnavy, arc=1.5mm, left=8pt, right=8pt, top=6pt, bottom=6pt]
+    \begin{minipage}[c]{0.09\textwidth}
+        \fcolorbox{white}{white}{\includegraphics[width=1.15cm]{/Users/nileshkumarrajwade/.gemini/antigravity/brain/c9d037d1-8d03-4b09-8629-bb0924a88c64/scratch/iitd_logo.png}}
+    \end{minipage}
+    \begin{minipage}[c]{0.90\textwidth}
+        {\large\bfseries\color{white} 2-Minute Interview Pocket Card: 3D CHT Battery Module BTMS}\\
+        {\footnotesize\color{mintbar} Nilesh Kumar Rajwade (2025CTE2572) \;|\; CART, IIT Delhi \;|\; Guidance: Prof.\ Saurabh Saxena \;|\; COMSOL 6.3}
+    \end{minipage}
+\end{tcolorbox}
+
+\vspace{-2pt}
+\noindent\textbf{\color{tealhead}1. 30-Second Spoken Opener (Memorize Flow: Problem $\rightarrow$ Method $\rightarrow$ Outcome):}
+\begin{tcolorbox}[colback=mintbar, colframe=tealhead, left=6pt, right=6pt, top=4pt, bottom=4pt, arc=1mm]
+\small ``In my CART IIT Delhi project, I developed a verified 3D Conjugate Heat Transfer and CFD optimization model in COMSOL 6.3 for a forced-air-cooled $3\times 3$ 18650 Li-ion module ($r=9\ \mathrm{mm}$, $H=65\ \mathrm{mm}$), extending Samarasinghe et al.\ (2020). Using a decoupled Direct MUMPS Flow + Transient Thermal workflow with orthotropic cell conductivity ($1.5$ radial vs.\ $30\ \mathrm{W/(m\cdot K)}$ axial) and $0.031\%$ mesh error, I evaluated C-rate, spacing, HTC, and velocity trade-offs—showing that pairing $S_{\mathrm{gap}} = 3\text{--}5\ \mathrm{mm}$ with $v_{\mathrm{in}} = 0.20\text{--}0.30\ \mathrm{m/s}$ keeps 2C operation below $312\ \mathrm{K}$ at only $2.1\text{--}7.7\ \mathrm{mW}$ fan power.''
+\end{tcolorbox}
+
+\noindent
+\begin{minipage}[t]{0.47\textwidth}
+\textbf{\color{deepnavy}2. Whiteboard Equations (Speak While Writing)}\\
+\footnotesize
+\begin{itemize}[leftmargin=1.1em, itemsep=2pt]
+    \item \textbf{Joule Heat:} $P_{\mathrm{loss}} = I_{\mathrm{app}}^2 R_{\mathrm{int}}$,\; $Q_{\mathrm{vol}} = \frac{I_{\mathrm{app}}^2 R_{\mathrm{int}}}{\pi r^2 H}$ ($43.5\ \mathrm{kW/m^3}$ @ 2C)
+    \item \textbf{Navier--Stokes:} $\nabla\cdot\mathbf{u}=0$,\; $\rho(\mathbf{u}\cdot\nabla)\mathbf{u}=-\nabla p + \mu\nabla^2\mathbf{u}$
+    \item \textbf{Solid Energy:} $\rho C_p \frac{\partial T}{\partial t} = \nabla\cdot(\mathbf{k}\nabla T) + Q_{\mathrm{vol}}$,\; $\mathbf{k}=\mathrm{diag}(1.5,1.5,30)$
+    \item \textbf{Pumping Power:} $W_{\mathrm{pump}} = \Delta P \cdot A_{\mathrm{in}} v_{\mathrm{in}} \propto v_{\mathrm{in}}^{2.7\text{--}3.0}$
+    \item \textbf{Biot / Richardson:} $Bi = \frac{h r/2}{k_r} \approx 0.06\text{--}0.60$;\; $Ri = \frac{Gr}{Re_D^2} \ll 1$
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.51\textwidth}
+\textbf{\color{deepnavy}3. Core Numbers to Keep Ready}\\
+\scriptsize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{ll}
+\toprule
+\textbf{Metric} & \textbf{Verified Value} \\
+\midrule
+Cell 18650 & $r=9$, $H=65\ \mathrm{mm}$, $3\ \mathrm{Ah}$, $R_{\mathrm{int}}=0.02\,\Omega$ \\
+$T_{\mathrm{amb}}$, Mesh Error & $298.15\ \mathrm{K}$; $\varepsilon = 0.031\%$ ($107\text{k}\rightarrow 173\text{k}$) \\
+1C Peak (1500s) & $302.55\ \mathrm{K}$ ($\Delta T = 2.11\ \mathrm{K}$) \\
+2C Peak / Spread & $315.80\ \mathrm{K}$ (Dom 9), $\Delta T = 8.50\ \mathrm{K}$ \\
+Lateral Bypass & $U_{\max} = 1.144\ \mathrm{m/s}$ vs.\ wake $<0.05\ \mathrm{m/s}$ \\
+C-Rate Escalation & 3C: $338.05\ \mathrm{K}$; 4C: $369.61\ \mathrm{K}$ \\
+Spacing Optimum & $3\text{--}5\ \mathrm{mm}$ ($314.00\ \mathrm{K}$, $\Delta P -83\%$) \\
+Pareto Knee ($v_{\mathrm{in}}$) & $0.20\text{--}0.30\ \mathrm{m/s}$ ($311.75\text{--}311.89\ \mathrm{K}$, $2.1\text{--}7.7\ \mathrm{mW}$) \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\vspace{4pt}
+\noindent\textbf{\color{deepnavy}4. Key Visual Proofs to Sketch or Point to in an Interview:}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=0.92\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig14_Cell_Matrix_Heatmap.png}
+        \caption*{\scriptsize \textbf{Hotspot Proof:} Lateral bypass cools Cols 1/3; Domain 9 (R3,C2) stalls at $315.80\ \mathrm{K}$.}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=0.98\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig13_Cooling_vs_Pumping_Pareto.png}
+        \caption*{\scriptsize \textbf{Pareto Elbow:} $0.20\text{--}0.30\ \mathrm{m/s}$ captures maximum cooling per milliwatt before $\Delta P \propto v^2$ spikes.}
+    \end{minipage}
+\end{figure}
+
+\vspace{-6pt}
+\begin{tcolorbox}[colback=cream, colframe=goldborder, left=6pt, right=6pt, top=4pt, bottom=4pt, arc=1mm]
+\footnotesize\textbf{3 Winning Interview Differentiators:} (1) \textbf{Model Audit:} Caught default $293.15\ \mathrm{K}$ BCs + isotropic $k_r$ before trusting outputs; (2) \textbf{Solver Mastery:} Used Direct MUMPS LU for thin \texttt{bl1} prism gaps and switched Laminar $\rightarrow$ RANS $k$-$\varepsilon$ past $v_{\mathrm{in}}=0.20\ \mathrm{m/s}$ wake shedding; (3) \textbf{Physical Limits:} Proved air cooling fails past 2C and liquid HTC ($h > 75\ \mathrm{W/(m^2\cdot K)}$) hits radial $k_r = 1.5\ \mathrm{W/(m\cdot K)}$ saturation.
+\end{tcolorbox}
+
+\end{document}

@@ -1,0 +1,116 @@
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{array}
+
+\definecolor{navy}{HTML}{1B325F}
+\definecolor{crimson}{HTML}{B40000}
+\definecolor{cream}{HTML}{FFF6D6}
+\definecolor{goldline}{HTML}{C8A200}
+\definecolor{iceblue}{HTML}{EAF0FA}
+
+\hypersetup{colorlinks=true, linkcolor=navy, urlcolor=navy, citecolor=navy}
+\titleformat{\section}{\large\bfseries\color{crimson}}{\thesection.}{0.5em}{}[\color{navy}\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{navy}}{\thesubsection}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{navy}{CART, IIT Delhi --- Nilesh Kumar Rajwade (2025CTE2572)}}
+\rhead{\small\textcolor{gray}{3$\times$3 18650 BTMS (COMSOL 6.3)}}
+\cfoot{\small Page \thepage}
+
+\newcommand{\qbox}[3]{
+\begin{tcolorbox}[colback=iceblue!65, colframe=navy, left=6pt, right=6pt, top=4pt, bottom=4pt, boxrule=0.7pt, arc=1.5mm]
+    {\bfseries\color{crimson}#1:} {\bfseries #2}
+\end{tcolorbox}
+\vspace{-2pt}
+\noindent\textbf{Model Answer:} #3
+\vspace{6pt}
+}
+
+\begin{document}
+
+% Header Banner
+\noindent
+\begin{minipage}[c]{0.12\textwidth}
+    \includegraphics[width=1.45cm]{/Users/nileshkumarrajwade/.gemini/antigravity/brain/c9d037d1-8d03-4b09-8629-bb0924a88c64/scratch/iitd_logo.png}
+\end{minipage}
+\begin{minipage}[c]{0.87\textwidth}
+    {\large\bfseries\color{navy} Indian Institute of Technology Delhi}\\[-1pt]
+    {\normalsize\bfseries\color{crimson} Centre for Automotive Research and Tribology (CART)}\\[3pt]
+    {\Large\bfseries Probable Viva, Thesis Defense \& Technical Interview Q\&A Compendium}\\[3pt]
+    {\small \textbf{Project:} 3D CHT Analysis of $3\times 3$ 18650 BTMS \quad|\quad \textbf{Student:} Nilesh Kumar Rajwade (2025CTE2572) \quad|\quad \textbf{Guidance:} Prof.\ Saurabh Saxena}
+\end{minipage}
+\vspace{0.2cm}
+\noindent\rule{\textwidth}{1.2pt}
+
+\begin{tcolorbox}[colback=cream, colframe=goldline, arc=2mm, left=6pt, right=6pt, top=5pt, bottom=5pt]
+\textbf{Preparation Scope:} Twenty-two high-probability oral evaluation (M.Tech/PhD project viva) and EV thermal-engineering placement interview questions grounded directly in this $3\times 3$ COMSOL 6.3 study, with exact quantitative citations from verified simulation outputs.
+\end{tcolorbox}
+
+\section{Category 1: Motivation, Thermal Limits \& Literature Benchmarking}
+
+\qbox{Q1}{Why do lithium-ion battery packs require strict $30\text{--}40\,^\circ\mathrm{C}$ operating limits and $\Delta T < 5\ \mathrm{K}$ cell-to-cell uniformity?}{Below $15\,^\circ\mathrm{C}$, sluggish electrolyte diffusivity and charge-transfer kinetics cause lithium plating during charging; above $45\,^\circ\mathrm{C}$ ($318.15\ \mathrm{K}$), accelerated Solid Electrolyte Interphase (SEI) growth permanently consumes cyclable lithium, and temperatures $> 80\text{--}120\,^\circ\mathrm{C}$ trigger exothermic separator/cathode thermal runaway. Within a series/parallel pack, $\Delta T > 5\ \mathrm{K}$ causes unequal Arrhenius internal resistance ($R_{\mathrm{int}}(T)$), creating state-of-charge (SOC) imbalance, uneven current sharing, and premature pack degradation.}
+
+\qbox{Q2}{Why did you focus specifically on a $3\times 3$ module instead of a larger 24-cell or 59-cell pack?}{A $3\times 3$ module (9 cells) is the smallest compact 2D lattice that exhibits both \emph{interior wake sheltering} (center Column 2) and \emph{streamwise cumulative air preheating} (Rows 1 $\rightarrow$ 2 $\rightarrow$ 3). Modeling 9 cells rather than 59 keeps Direct MUMPS LU memory feasible ($\sim 107\text{k}$ Normal elements, $\sim 3\ \mathrm{min}$ per baseline run), enabling exhaustive mesh convergence and 45+ parametric runs across C-rate, $S_{\mathrm{gap}}$, $h$, and $v_{\mathrm{in}}$.}
+
+\qbox{Q3}{Samarasinghe et al.\ (2020) reported $322\text{--}346\ \mathrm{K}$ at $1500\ \mathrm{s}$ in their $3\times 3$ pack, whereas your 2C baseline reached $315.80\ \mathrm{K}$. Why do the numbers differ?}{The heat source in Samarasinghe et al.\ was a high-rate \textbf{7.5C alternating charge/discharge cycle} ($I_{\mathrm{app}} = 22.5\ \mathrm{A}$, $P_{\mathrm{loss}} = 10.125\ \mathrm{W/cell}$ over 600 s pulses followed by relaxation), which generates $> 14\times$ the power of continuous 2C discharge ($6\ \mathrm{A}$, $0.72\ \mathrm{W/cell}$). When we simulated continuous 7.5C at $0.10\ \mathrm{m/s}$, $T_{\max}$ reached $558.78\ \mathrm{K}$ at $1500\ \mathrm{s}$, proving that pulse duty cycles and rest intervals prevented runaway in the paper while both models share the exact $Q \propto I^2 R$ scaling and downstream row-heating gradient.}
+
+\qbox{Q4}{How does your 3D CHT methodology improve upon 0D lumped capacitance models?}{0D models assume spatially uniform cell temperatures and prescribe a single constant convective coefficient $h$. While single-cell radial Biot numbers in gentle air look small ($Bi \approx 0.06\text{--}0.20$), a multi-cell pack exhibits severe velocity maldistribution ($1.144\ \mathrm{m/s}$ side bypass vs.\ $< 0.05\ \mathrm{m/s}$ center wakes) and $+13.8\ \mathrm{K}$ streamwise air preheating, generating an $8.50\ \mathrm{K}$ pack $\Delta T$ that 0D models cannot predict.}
+
+\section{Category 2: Battery Physics, Anisotropy \& Heat Source Modeling}
+
+\qbox{Q5}{Why is thermal conductivity in the 18650 cell modeled as anisotropic $\mathbf{k} = \mathrm{diag}(1.5, 1.5, 30)\ \mathrm{W/(m\cdot K)}$?}{Cylindrical 18650 cells are wound as concentric spiral jelly-rolls. Heat moving radially must cross dozens of low-conductivity microporous polymer separators and electrolyte interfaces in series, resulting in low effective conductivity ($k_r \approx 1.5\ \mathrm{W/(m\cdot K)}$). Along the cylinder axis ($z$), continuous copper and aluminum current-collector foils act as parallel thermal highways ($k_z \approx 30\ \mathrm{W/(m\cdot K)}$).}
+
+\qbox{Q6}{What physical effect did fixing isotropic $k_r = 1.5$ to orthotropic $\mathrm{diag}(1.5, 1.5, 30)$ change in your results?}{With isotropic $k = 1.5\ \mathrm{W/(m\cdot K)}$, vertical axial conduction along the $65\ \mathrm{mm}$ cell height is artificially restricted, over-predicting mid-height vs.\ end-cap temperature gradients. Restoring $k_z = 30\ \mathrm{W/(m\cdot K)}$ spreads heat rapidly along $z$, reducing axial core distortion while isolating the true radial conduction bottleneck ($k_r = 1.5$).}
+
+\qbox{Q7}{What is the Biot number of the cell, and what happens to internal gradients at high $h$?}{$Bi = h L_c / k_r$ with characteristic length $L_c = r_{\mathrm{cell}}/2 = 4.5\ \mathrm{mm}$ and $k_r = 1.5\ \mathrm{W/(m\cdot K)}$. In air ($h = 20\ \mathrm{W/(m^2\cdot K)}$), $Bi = 0.06 < 0.1$ (internally nearly uniform: $\Delta T_{\mathrm{rad}} = 0.55\ \mathrm{K}$ at 2C). Under liquid cooling ($h = 200\ \mathrm{W/(m^2\cdot K)}$), $Bi = 0.60 > 0.1$, meaning internal radial resistance dominates and $\Delta T_{\mathrm{rad}}$ saturates at $0.61\ \mathrm{K}$ (2C) and $2.45\ \mathrm{K}$ (4C).}
+
+\qbox{Q8}{Your model uses constant volumetric Joule heat $Q_{\mathrm{vol}} = I_{\mathrm{app}}^2 R_{\mathrm{int}}/V_{\mathrm{cell}}$. What heat terms are neglected, and when do they matter?}{According to Bernardi's general energy balance, $\dot{q} = I(V_{\mathrm{ocp}} - V) - I T\,\frac{\partial V_{\mathrm{ocp}}}{\partial T} \approx I^2 R_{\mathrm{int}}(T, \mathrm{SOC}) - I T \frac{\partial U_{\mathrm{ocp}}}{\partial T}$. Our simplified model omits (i) reversible entropic heat ($-IT\,\partial U_{\mathrm{ocp}}/\partial T$, which can be exothermic or endothermic depending on graphite intercalation staging), and (ii) temperature/SOC dependence of $R_{\mathrm{int}}$ (which spikes near $0\%$ SOC and at low temperature). For $\ge 2\text{C}$ discharge, irreversible Joule/polarization heat dominates ($> 80\%$), making $I^2 R_{\mathrm{int}}$ accurate for BTMS sizing; below $0.5\text{C}$, entropic heat is comparatively significant.}
+
+\qbox{Q9}{Why are thermal radiation and buoyancy (natural convection) neglected in the baseline duct flow?}{For forced-air convection at $v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$, the Richardson number $Ri = Gr / Re_D^2 = g \beta \Delta T D / v_{\mathrm{in}}^2 \approx 0.05 \ll 1$, confirming forced inertia dominates buoyancy. Similarly, linearized radiative heat transfer at $T \approx 300\text{--}318\ \mathrm{K}$ yields $h_{\mathrm{rad}} = 4 \varepsilon \sigma T^3 \approx 5\text{--}6\ \mathrm{W/(m^2\cdot K)}$ between adjacent cells at similar temperatures, giving net inter-cell radiation $< 2\%$ of total convective heat removal.}
+
+\section{Category 3: Solver Strategy, Boundary Conditions \& Audit Learnings}
+
+\qbox{Q10}{Why did you use a Two-Step Decoupled CHT solver instead of a single fully coupled transient simulation?}{Because the air temperature rise across the module is modest ($\Delta T_{\mathrm{air}} < 15\ \mathrm{K}$ at 2C), air density varies by less than $\sim 4\text{--}5\%$. Therefore, the velocity field $\mathbf{u}$ depends negligibly on temperature, allowing Step 1 to solve steady isothermal Navier--Stokes once and Step 2 to freeze $\mathbf{u}$ via \texttt{nitf1} over $0\text{--}1800\ \mathrm{s}$. This cuts total solve time from hours to $\sim 3\ \mathrm{min}$ without losing conjugate accuracy.}
+
+\qbox{Q11}{Why did COMSOL's default iterative flow solver (GCRO-DR / AMG) stall while Direct MUMPS LU converged cleanly?}{The $2\ \mathrm{mm}$ inter-cell channels require anisotropic inflation prism layers (\texttt{bl1}) at the cylinder walls, producing high-aspect-ratio elements and sharp saddle-point pressure-velocity coupling matrices. Preconditioned Krylov/AMG solvers suffer ill-conditioning and stall near residuals of $\sim 10^{-1}$; Direct MUMPS uses multifrontal sparse LU factorization to resolve the saddle-point system directly in $\sim 11\text{--}15$ Newton steps.}
+
+\qbox{Q12}{Why did steady laminar CFD fail above $v_{\mathrm{in}} = 0.20\ \mathrm{m/s}$, and how did you resolve Study D up to $0.50\ \mathrm{m/s}$?}{At $v_{\mathrm{in}} = 0.20\ \mathrm{m/s}$, gap acceleration produces peak jet speeds of $U_{\max} = 2.25\ \mathrm{m/s}$ ($Re_D = 230.8$, local gap $Re_{\mathrm{gap}} > 2500$), crossing into physical wake vortex shedding (von K\'arm\'an instability). No stationary laminar steady-state exists above that threshold. Switching the high-velocity branch ($0.20\text{--}0.50\ \mathrm{m/s}$) to RANS $k\text{-}\varepsilon$ introduces eddy viscosity $\mu_T$ and pseudo-time stepping to obtain smooth time-averaged solutions up to $\Delta P = 15.02\ \mathrm{Pa}$.}
+
+\qbox{Q13}{Notice at $v_{\mathrm{in}} = 0.20\ \mathrm{m/s}$ that Laminar predicted $T_{\max} = 311.75\ \mathrm{K}$ whereas RANS $k$-$\varepsilon$ predicted $313.81\ \mathrm{K}$ ($\sim 2\ \mathrm{K}$ higher). Why?}{We deliberately overlapped both models at $0.20\ \mathrm{m/s}$ to check model continuity. Standard $k$-$\varepsilon$ with wall functions over-predicts eddy viscosity and turbulent wall shear ($\Delta P$: $3.18\ \mathrm{Pa}$ vs.\ $2.52\ \mathrm{Pa}$ laminar) in transitional low-$Re_D$ ($230.8$) cylinder banks and attenuates laminar boundary-layer thinness under wall-function bridging, resulting in slightly more conservative cooling predictions ($+2.06\ \mathrm{K}$ lower cooling estimate) before outperforming at $0.30\text{--}0.50\ \mathrm{m/s}$.}
+
+\qbox{Q14}{What bugs did your diagnostic audit uncover in the initial \texttt{3*3\_3D\_COMSOL.mph} file?}{Three critical discrepancies: (1) \texttt{ht/init1.Tinit} and \texttt{ht/ifl1.Tustr} were left at COMSOL's default $293.15\ \mathrm{K}$ instead of parameter \texttt{T\_amb = 298.15 K}; (2) Battery Material (\texttt{mat2}) used scalar \texttt{k\_r = 1.5} instead of diagonal tensor $\mathrm{diag}(k_r, k_r, k_z)$; and (3) stored Table \texttt{tbl1} contained stale pre-solve $293.15\ \mathrm{K}$ entries while the underlying dataset held $302.19\text{--}310.78\ \mathrm{K}$. All three were corrected in \texttt{3x3\_Battery\_CHT\_Validated.mph}.}
+
+\section{Category 4: Mesh Verification \& Flow/Thermal Physics Interpretation}
+
+\qbox{Q15}{How did you prove mesh independence, and why is boundary-layer prism meshing critical here?}{Three mesh densities were evaluated at 2C ($v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$): Coarse ($62,029$ elements, $315.56\ \mathrm{K}$), Normal ($107,356$ elements, $315.73\ \mathrm{K}$), and Fine ($173,270$ elements, $315.83\ \mathrm{K}$). The relative difference between Normal and Fine is $\varepsilon = 0.031\% \ll 1.0\%$, justifying the Normal mesh. Without \texttt{bl1} prism layers on cylinder walls, tetrahedral elements smear velocity and thermal gradients, under-predicting $\Delta P$ and miscomputing local Nusselt heat flux.}
+
+\qbox{Q16}{Why is Cell (Row 3, Col 2 — Domain 9) the hottest cell ($315.80\ \mathrm{K}$), whereas outer Column 3 upstream (Domain 4) is the coolest ($308.66\ \mathrm{K}$)?}{Two compounding mechanisms: (1) \textbf{Lateral flow bypass:} because the duct outer walls have $2\ \mathrm{mm}$ clearance with zero blockage on the outer side, air shoots down the left/right edges at up to $U_{\max} = 1.144\ \mathrm{m/s}$, scrubbing outer columns (Cols 1 and 3) intensely while starving Column 2 inside low-velocity cylinder wakes ($< 0.05\ \mathrm{m/s}$); (2) \textbf{Cumulative preheating:} air reaches Row 3 already warmed from $\sim 298\ \mathrm{K}$ toward $312\ \mathrm{K}$, shrinking the local $(T_{\mathrm{cell}} - T_{\mathrm{air}})$ driving gradient.}
+
+\qbox{Q17}{Why did widening $S_{\mathrm{gap}}$ beyond $5\ \mathrm{mm}$ (to $7\ \mathrm{mm}$) cause $T_{\max}$ to rise slightly from $314.00\ \mathrm{K}$ to $314.56\ \mathrm{K}$?}{At very tight gaps ($1\ \mathrm{mm}$), viscous choking starves interior airflow ($\Delta P = 1.31\ \mathrm{Pa}$, $T_{\max} = 317.93\ \mathrm{K}$). Opening to $3\text{--}5\ \mathrm{mm}$ relieves choking and lowers $\Delta P$ by $83\%$, cutting $T_{\max}$ to $314.00\ \mathrm{K}$ and $\Delta T$ by $41\%$. Beyond $5\ \mathrm{mm}$, however, because inlet velocity $v_{\mathrm{in}}$ is fixed at $0.10\ \mathrm{m/s}$, wider passages dilute the Venturi jet acceleration between cylinders, reducing local convective $h$ and bumping $T_{\max}$ back to $314.56\ \mathrm{K}$ while expanding footprint by $+73\%$.}
+
+\qbox{Q18}{Why do the Study C ($h$-sweep) curves flatten above $h \approx 75\ \mathrm{W/(m^2\cdot K)}$?}{Total thermal resistance from cell core to bulk coolant is two resistances in series: $R_{\mathrm{total}} = R_{\mathrm{cond,rad}} + R_{\mathrm{conv}}$. When $h$ increases from $5$ to $50\ \mathrm{W/(m^2\cdot K)}$, external $R_{\mathrm{conv}} = 1/(h A)$ plunges, driving dramatic cooling. Past $h \approx 75\ \mathrm{W/(m^2\cdot K)}$, $R_{\mathrm{conv}}$ becomes smaller than internal conduction resistance across the separator layers ($k_r = 1.5\ \mathrm{W/(m\cdot K)}$), so $T_{\max}$ approaches an asymptote bounded by $\Delta T_{\mathrm{rad}}$ ($0.61\ \mathrm{K}$ at 2C; $2.45\ \mathrm{K}$ at 4C).}
+
+\newpage
+\section{Category 5: Pareto Optimization, Design Decisions \& Extensions}
+
+\qbox{Q19}{How did you calculate fan pumping power $W_{\mathrm{pump}}$ and determine the Pareto operating knee?}{Fluid pumping power is $W_{\mathrm{pump}} = \Delta P \cdot \dot{V} = (p_{\mathrm{in}} - p_{\mathrm{out}})\,(A_{\mathrm{inlet}} v_{\mathrm{in}})$. Because $\Delta P$ scales nearly quadratically with cross-flow velocity ($\propto v_{\mathrm{in}}^{1.7\text{--}2.0}$), $W_{\mathrm{pump}}$ scales nearly cubically ($\propto v_{\mathrm{in}}^{2.7\text{--}3.0}$), jumping from $0.046\ \mathrm{mW}$ ($0.05\ \mathrm{m/s}$) to $31.24\ \mathrm{mW}$ ($0.50\ \mathrm{m/s}$). Plotting $T_{\max}$ vs.\ $W_{\mathrm{pump}}$ reveals an elbow at \textbf{$v_{\mathrm{in}} = 0.20\text{--}0.30\ \mathrm{m/s}$}, holding $T_{\max} \le 311.89\ \mathrm{K}$ ($38.7\,^\circ\mathrm{C}$) at only $2.10\text{--}7.71\ \mathrm{mW}$.}
+
+\qbox{Q20}{If an EV customer specification strictly demands $\Delta T < 5\ \mathrm{K}$ at 2C with the existing $2\ \mathrm{mm}$ in-line layout, what velocity is needed?}{From Study D, the baseline $0.10\ \mathrm{m/s}$ yields $\Delta T = 8.50\ \mathrm{K}$ and even $0.30\ \mathrm{m/s}$ yields $\Delta T = 5.33\ \mathrm{K}$. Meeting $\Delta T < 5.0\ \mathrm{K}$ purely by increasing blower velocity requires \textbf{$v_{\mathrm{in}} \ge 0.40\ \mathrm{m/s}$} ($\Delta T = 4.99\ \mathrm{K}$, $W_{\mathrm{pump}} = 16.84\ \mathrm{mW}$), an $8\times$ pumping power penalty compared to $0.20\ \mathrm{m/s}$—which demonstrates why geometric spacing ($S_{\mathrm{gap}} = 3\text{--}5\ \mathrm{mm}$) or lateral bypass baffles are superior.}
+
+\qbox{Q21}{Why did you use Symmetry boundary conditions on the lateral duct walls instead of No-Slip walls, and how would switching to a real housing wall affect results?}{Symmetry ($\mathbf{u}\cdot\mathbf{n} = 0$, zero shear) treats the $3\times 3$ unit as an infinite spanwise sub-module repeating periodically across $y$, avoiding wall drag artifacts on side columns. If a physical stationary side wall (no-slip) were present at $y = -2$ and $62\ \mathrm{mm}$, wall viscous boundary layers would slow down the $1.14\ \mathrm{m/s}$ side bypass jets slightly, shifting more airflow into the interior Column 2 gaps and modestly reducing $\Delta T$ at slightly higher $\Delta P$.}
+
+\qbox{Q22}{How would you extend this model next for real-world battery pack engineering at CART?}{Three high-impact upgrades: (1) couple HPPC-calibrated $R_{\mathrm{int}}(\mathrm{SOC}, T)$ and entropic heat from a 1D electrochemical/ECM model in MATLAB/COMSOL; (2) simulate \textbf{staggered arrays} and \textbf{side-wall flow baffles} to break wake symmetry and reduce $\Delta T < 3\ \mathrm{K}$ without inflating pumping power; and (3) model serpentine liquid cold-plate or dielectric immersion cooling for continuous $3\text{C}\text{--}5\text{C}$ fast charging where forced air fails.}
+
+\end{document}

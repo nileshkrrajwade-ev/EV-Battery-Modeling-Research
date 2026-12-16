@@ -1,0 +1,21 @@
+# macOS system files
+.DS_Store
+._*
+
+# Large COMSOL binary & backup files (>50 MB)
+*.mph
+*.mph.bak
+
+# Python / Machine Learning artifacts
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+venv/
+.env
+
+# Temporary Office & LaTeX build files
+~$*.docx
+~$*.pptx
+*.aux
+*.log
+*.out

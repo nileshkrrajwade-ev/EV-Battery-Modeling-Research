@@ -1,0 +1,186 @@
+\documentclass[10.2pt,a4paper]{article}
+\usepackage[margin=0.68in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{array}
+
+\definecolor{deepnavy}{HTML}{122B49}
+\definecolor{tealhead}{HTML}{0B6B82}
+\definecolor{mintbar}{HTML}{E6F2F5}
+\definecolor{cream}{HTML}{FFF8DC}
+\definecolor{goldborder}{HTML}{C99A00}
+\definecolor{alertyellow}{HTML}{FFF200}
+\definecolor{crimson}{HTML}{A61C1C}
+\definecolor{slate}{HTML}{4A5568}
+
+\hypersetup{colorlinks=true, linkcolor=deepnavy, urlcolor=tealhead, citecolor=deepnavy}
+\titleformat{\section}{\large\bfseries\color{deepnavy}}{\thesection.}{0.5em}{}[\color{tealhead}\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{tealhead}}{\thesubsection}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{slate}{BTMS Interview \& Design Brief --- IIT Delhi (CART)}}
+\rhead{\small\textcolor{slate}{Nilesh Kumar Rajwade (2025CTE2572)}}
+\cfoot{\small\textcolor{slate}{Engineering Systems Framework: Heat Generation $\rightarrow$ COMSOL 3D CHT $\rightarrow$ Thermal \& Flow Field $\rightarrow$ Pareto Optimization \quad|\quad Page \thepage}}
+
+\begin{document}
+
+% HERO BANNER (Matching Attached Systems-Level Design Brief Aesthetic)
+\noindent
+\begin{tcolorbox}[colback=deepnavy, colframe=deepnavy, arc=2mm, left=10pt, right=10pt, top=9pt, bottom=9pt]
+    \begin{minipage}[c]{0.11\textwidth}
+        \fcolorbox{white}{white}{\includegraphics[width=1.45cm]{/Users/nileshkumarrajwade/.gemini/antigravity/brain/c9d037d1-8d03-4b09-8629-bb0924a88c64/scratch/iitd_logo.png}}
+    \end{minipage}
+    \begin{minipage}[c]{0.88\textwidth}
+        {\scriptsize\bfseries\color{mintbar} SYSTEMS-LEVEL BATTERY THERMAL MANAGEMENT (BTMS) DESIGN \& INTERVIEW BRIEF}\\[2pt]
+        {\LARGE\bfseries\color{white} 3D Thermal \& CFD Optimization of a $3\times 3$ 18650 Li-Ion Module}\\[4pt]
+        {\small\color{mintbar} \textbf{Indian Institute of Technology Delhi} --- Centre for Automotive Research and Tribology (CART)}\\
+        {\small\color{mintbar} \textbf{Student:} Nilesh Kumar Rajwade (2025CTE2572) \quad|\quad \textbf{Guidance:} Prof.\ Saurabh Saxena}\\
+        {\footnotesize\color{white} \textbf{Status:} \colorbox{tealhead}{\strut\textbf{100\% COMPLETED}} \; Audited COMSOL 6.3 Model + Mesh Convergence ($0.031\%$) + 4 Parametric Sweeps + Pareto Optimization}
+    \end{minipage}
+\end{tcolorbox}
+
+% 4-STAGE CAUSAL PHYSICS RIBBON
+\vspace{-4pt}
+\noindent
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\footnotesize
+\begin{tabular}{|>{\centering\arraybackslash}p{0.205\textwidth}|>{\centering\arraybackslash}p{0.215\textwidth}|>{\centering\arraybackslash}p{0.215\textwidth}|>{\centering\arraybackslash}p{0.225\textwidth}|}
+\hline
+\rowcolor{tealhead}
+\textbf{\color{white}1. HEAT GENERATION} & \textbf{\color{white}2. COMSOL MULTIPHYSICS} & \textbf{\color{white}3. THERMAL \& FLOW FIELD} & \textbf{\color{white}4. BTMS OPTIMIZATION} \\
+\hline
+\rowcolor{mintbar}
+Joule Heating $Q_{\mathrm{vol}} = \frac{I^2 R_{\mathrm{int}}}{V_{\mathrm{cell}}}$ \newline ($0.5\text{C}\text{--}7.5\text{C}$ Benchmark) &
+3D CHT: Laminar / RANS $k\text{-}\varepsilon$ + Solids/Fluids \newline $\mathbf{k} = \mathrm{diag}(1.5, 1.5, 30)$ &
+Baseline 2C: $T_{\max} = 315.80\ \mathrm{K}$ \newline $\Delta T = 8.50\ \mathrm{K}$, $U_{\max} = 1.14\ \mathrm{m/s}$ &
+Pareto $\min(T_{\max}, \Delta T, W_{\mathrm{pump}})$ \newline $S_{\mathrm{gap}}=3\text{--}5\ \mathrm{mm}$, $v_{\mathrm{in}}=0.2\text{--}0.3\ \mathrm{m/s}$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{How to Pitch This in an Interview Right Now (Reframing ``I Simulated a Battery'')}
+
+\begin{tcolorbox}[colback=mintbar, colframe=tealhead, left=8pt, right=8pt, top=6pt, bottom=6pt, arc=1.5mm]
+\textbf{\color{crimson}NEVER SAY:} ``I made a battery geometry in COMSOL and ran temperature plots.'' \quad|\quad \textbf{\color{tealhead}INSTEAD DELIVER THIS:}
+
+\medskip
+\textbf{30-Second Elevator Pitch:}\\
+\emph{``I formulated and solved a 3D Conjugate Heat Transfer and CFD optimization study in COMSOL Multiphysics 6.3 for an air-cooled $3\times 3$ cylindrical 18650 lithium-ion module ($r = 9\ \mathrm{mm}$, $H = 65\ \mathrm{mm}$), extending Samarasinghe et al.\ (2020). My goal was to find the combination of inter-cell spacing ($S_{\mathrm{gap}}$) and cooling air velocity ($v_{\mathrm{in}}$) that keeps peak cell temperatures inside the $30\text{--}40\,^\circ\mathrm{C}$ safety window and cell-to-cell spread $\Delta T < 5\ \mathrm{K}$ while minimizing fan pumping power. Across mesh-converged ($\varepsilon = 0.031\%$) Laminar and RANS $k\text{-}\varepsilon$ sweeps, pairing $S_{\mathrm{gap}} = 3\text{--}5\ \mathrm{mm}$ with $v_{\mathrm{in}} = 0.20\text{--}0.30\ \mathrm{m/s}$ cuts peak 2C temperature below $312\ \mathrm{K}$ at minimal pumping penalty ($2.1\text{--}7.7\ \mathrm{mW}$).''}
+
+\medskip
+\textbf{60-Second Technical Deep-Dive Pitch (With Audit \& Solver Story):}\\
+\emph{``Using a two-step decoupled workflow---Direct MUMPS LU Stationary Flow followed by Transient Heat Transfer ($0\text{--}1800\ \mathrm{s}$) with orthotropic jelly-roll conductivity ($k_r = 1.5$ radial vs.\ $k_z = 30\ \mathrm{W/(m\cdot K)}$ axial)---I first audited the initial model, catching default $293.15\ \mathrm{K}$ inlet/initial values and scalar conductivity before validating against $T_{\mathrm{amb}} = 298.15\ \mathrm{K}$. At 2C continuous discharge ($6\ \mathrm{A}$, $0.1\ \mathrm{m/s}$ airflow), peak temperature reached $315.80\ \mathrm{K}$ at $1500\ \mathrm{s}$ in center-trailing Domain 9 with $\Delta T = 8.50\ \mathrm{K}$, driven by $1.14\ \mathrm{m/s}$ lateral flow bypass and sequential air preheating. Above $v_{\mathrm{in}} = 0.20\ \mathrm{m/s}$, steady laminar wakes shed vortices, so I switched high-velocity runs up to $0.50\ \mathrm{m/s}$ to RANS $k\text{-}\varepsilon$. Parametric optimization across C-rate ($0.5\text{--}7.5\text{C}$), spacing ($1\text{--}7\ \mathrm{mm}$), HTC ($5\text{--}200\ \mathrm{W/(m^2\cdot K)}$), and velocity pinpointed the Pareto knee at $v_{\mathrm{in}} = 0.20\text{--}0.30\ \mathrm{m/s}$ and $S_{\mathrm{gap}} = 3\text{--}5\ \mathrm{mm}$, while proving $\ge 4\text{C}$ continuous operation hits an internal radial conduction ceiling that demands liquid cooling ($h \ge 75\ \mathrm{W/(m^2\cdot K)}$).''}
+\end{tcolorbox}
+
+\noindent\textbf{Why This Framing Works Immediately:} Recruiters for EV thermal, battery pack, and CAE roles test whether you connect \textbf{model verification} $\rightarrow$ \textbf{fluid/thermal root cause} $\rightarrow$ \textbf{constrained system design trade-offs}, rather than just clicking solver buttons. Mentioning the $293.15 \rightarrow 298.15\ \mathrm{K}$ audit, Domain 9 bypass mechanism, and Laminar-to-RANS transition proves genuine CAE ownership.
+
+\newpage
+\section{Mathematical Problem Formulation: $\min(T_{\max}, \Delta T, \Delta P)$}
+
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\bfseries}p{2.9cm} p{4.2cm} p{8.9cm}}
+\toprule
+\rowcolor{deepnavy}
+\textbf{\color{white}Optimization Element} & \textbf{\color{white}Mathematical Expression} & \textbf{\color{white}Engineering Meaning \& Verified Outcome} \\
+\midrule
+Design Variables & $\mathbf{x} = [S_{\mathrm{gap}},\, v_{\mathrm{in}}]$ & $S_{\mathrm{gap}} \in [1, 7]\ \mathrm{mm}$ (gap); $v_{\mathrm{in}} \in [0.05, 0.50]\ \mathrm{m/s}$ (inlet air velocity) \\
+Objective 1: Peak Temp & $\min\, T_{\max}(\mathbf{x}, t)$ & Suppress Domain 9 center-trailing hotspot; achieved $311.75\text{--}311.89\ \mathrm{K}$ at Pareto knee (vs.\ $315.80\ \mathrm{K}$ baseline) \\
+Objective 2: Uniformity & $\min\, \Delta T = T_{\max} - T_{\min}$ & Prevent SOC drift; cut from $9.97\ \mathrm{K}$ ($1\ \mathrm{mm}$) $\rightarrow$ $5.84\ \mathrm{K}$ ($5\ \mathrm{mm}$) or $4.99\ \mathrm{K}$ ($0.40\ \mathrm{m/s}$) \\
+Objective 3: Pumping Power & $\min\, W_{\mathrm{pump}} = \Delta P \cdot (A_{\mathrm{in}} v_{\mathrm{in}})$ & Avoid range loss; $\Delta P \propto v_{\mathrm{in}}^{1.7\text{--}2.0}$ and $W_{\mathrm{pump}} \propto v_{\mathrm{in}}^{2.7\text{--}3.0}$ ($2.10\text{--}7.71\ \mathrm{mW}$ knee vs.\ $31.24\ \mathrm{mW}$ at $0.5\ \mathrm{m/s}$) \\
+Constraint 1 (Thermal) & $T_{\max} < 313.15\ \mathrm{K}\ (40\,^\circ\mathrm{C})$ & Optimal Li-ion aging/SEI limit ($328.15\ \mathrm{K} / 55\,^\circ\mathrm{C}$ safety ceiling) \\
+Constraint 2 (Uniformity) & $\Delta T < 5.0\ \mathrm{K}$ & Crossed at $t = 965\ \mathrm{s}$ in baseline; satisfied at $v_{\mathrm{in}} \ge 0.40\ \mathrm{m/s}$ ($4.99\ \mathrm{K}$) or wider $S_{\mathrm{gap}}$ + baffles \\
+Constraint 3 (Packaging) & $S_{\mathrm{gap}} \in [3, 5]\ \mathrm{mm}$ ($P \ge 21\ \mathrm{mm}$) & Sweet spot avoiding $1\ \mathrm{mm}$ choking ($\Delta P = 1.31\ \mathrm{Pa}$) and $7\ \mathrm{mm}$ bloat ($+73\%$ area) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+\section{Completed Project Scope \& Quantitative Evidence Matrix (100\% Executed)}
+
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{3.0cm} >{\bfseries\color{tealhead}}p{2.3cm} p{10.5cm}}
+\toprule
+\rowcolor{deepnavy}
+\textbf{\color{white}Scope Requirement} & \textbf{\color{white}Status} & \textbf{\color{white}Verified COMSOL 6.3 Implementation \& Quantitative Evidence} \\
+\midrule
+1. Model Audit \& Benchmark & COMPLETED & Fixed default \texttt{Tinit}/\texttt{Tustr} ($293.15 \rightarrow 298.15\ \mathrm{K}$), replaced scalar $k_r$ with diagonal $\mathrm{diag}(1.5, 1.5, 30)\ \mathrm{W/(m\cdot K)}$, and verified direct \texttt{dset1} extraction. \\
+2. $3\times 3$ Module \& Flow Duct & COMPLETED & 9 cylindrical 18650 cells ($r=9$, $H=65\ \mathrm{mm}$, Domains 2--10) inside $100\times 64\times 65\ \mathrm{mm}$ air duct (Domain 1) with $15\ \mathrm{mm}$ entry + $27\ \mathrm{mm}$ wake zone. \\
+3. Mesh Independence & COMPLETED & 3-level convergence at 2C ($0.10\ \mathrm{m/s}$): Coarse ($62\text{k}$, $315.56\ \mathrm{K}$), Normal ($107\text{k}$, $315.73\ \mathrm{K}$), Fine ($173\text{k}$, $315.83\ \mathrm{K}$). Error $\varepsilon = 0.031\% \ll 1.0\%$. \\
+4. 1C \& 2C Validation & COMPLETED & 1C ($3\ \mathrm{A}$): $302.55\ \mathrm{K}$ ($\Delta T = 2.11\ \mathrm{K}$). 2C ($6\ \mathrm{A}$): $315.80\ \mathrm{K}$ ($\Delta T = 8.50\ \mathrm{K}$) at $1500\ \mathrm{s}$; $318.23\ \mathrm{K}$ at $1800\ \mathrm{s}$. Hotspot: \textbf{Domain 9 (Row 3, Col 2)}. \\
+5. Study A: C-Rate ($0.5\text{--}7.5\text{C}$) & COMPLETED & $T_{\max}(1500\ \mathrm{s})$: $299.25\ \mathrm{K}$ (0.5C), $302.55\ \mathrm{K}$ (1C), $315.80\ \mathrm{K}$ (2C), $338.05\ \mathrm{K}$ (3C), $369.61\ \mathrm{K}$ (4C), $558.78\ \mathrm{K}$ (cont.\ 7.5C). Confirms paper's $346\ \mathrm{K}$ used 600 s pulse cycles. \\
+6. Study B: Spacing ($1\text{--}7\ \mathrm{mm}$) & COMPLETED & $T_{\max}$ drops $317.93 \rightarrow 314.00\ \mathrm{K}$ ($1 \rightarrow 5\ \mathrm{mm}$); $\Delta T$ drops $41\%$ ($9.97 \rightarrow 5.84\ \mathrm{K}$); $\Delta P$ drops $83\%$ ($1.31 \rightarrow 0.22\ \mathrm{Pa}$). Rebounds to $314.56\ \mathrm{K}$ at $7\ \mathrm{mm}$. \\
+7. Study C: HTC ($5\text{--}200$) & COMPLETED & 27 runs across 2C/3C/4C. 4C meets $< 313\ \mathrm{K}$ at $h \ge 75\ \mathrm{W/(m^2\cdot K)}$ ($310.79\ \mathrm{K}$). Above $h \approx 75$, radial $k_r = 1.5$ caps $\Delta T_{\mathrm{rad}} \approx 2.45\ \mathrm{K}$ ($304.33\ \mathrm{K}$ @ $h=200$). \\
+8. Study D: Velocity \& Pareto & COMPLETED & Laminar ($0.05\text{--}0.20\ \mathrm{m/s}$) + RANS $k\text{-}\varepsilon$ ($0.20\text{--}0.50\ \mathrm{m/s}$). $\Delta P$ rises $0.22 \rightarrow 15.02\ \mathrm{Pa}$; Pareto knee at \textbf{$0.20\text{--}0.30\ \mathrm{m/s}$} ($311.75\text{--}311.89\ \mathrm{K}$, $2.10\text{--}7.71\ \mathrm{mW}$). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Basic Things \& Whiteboard Equations to Keep Ready for Interview}
+
+\subsection{Essential Whiteboard Equations (Memorize Derivation \& Physical Meaning)}
+\begin{enumerate}[leftmargin=1.4em, itemsep=3pt]
+    \item \textbf{Volumetric Joule Dissipation (Simplified Bernardi Equation):}
+    $$P_{\mathrm{loss}} = I_{\mathrm{app}}^2 R_{\mathrm{int}}, \qquad Q_{\mathrm{vol}} = \frac{I_{\mathrm{app}}^2 R_{\mathrm{int}}}{\pi r_{\mathrm{cell}}^2 H_{\mathrm{cell}}} \implies \text{At 2C } (6\ \mathrm{A},\, 0.02\ \Omega):\; P_{\mathrm{loss}} = 0.72\ \mathrm{W/cell},\; Q_{\mathrm{vol}} = 43,530\ \mathrm{W/m^3}$$
+    \emph{(Always mention what was simplified: reversible entropic heat $-I T\,\frac{\partial U_{\mathrm{ocp}}}{\partial T}$ and $R_{\mathrm{int}}(\mathrm{SOC}, T)$ dependence.)}
+    \item \textbf{Steady Flow + Orthotropic Solid--Fluid Energy (Two-Step CHT):}
+    $$\nabla\cdot(\rho_{\mathrm{air}}\mathbf{u}) = 0, \qquad \rho_{\mathrm{air}}(\mathbf{u}\cdot\nabla)\mathbf{u} = -\nabla p + \nabla\cdot\left[\mu\left(\nabla\mathbf{u} + (\nabla\mathbf{u})^T\right)\right]$$
+    $$\rho_{\mathrm{cell}} C_{p,\mathrm{cell}}\frac{\partial T}{\partial t} = \nabla\cdot(\mathbf{k}_{\mathrm{cell}}\nabla T) + Q_{\mathrm{vol}}, \qquad \mathbf{k}_{\mathrm{cell}} = \mathrm{diag}(k_r, k_r, k_z) = \mathrm{diag}(1.5,\, 1.5,\, 30)\ \mathrm{W/(m\cdot K)}$$
+    \item \textbf{Non-Dimensional Checks \& Pumping Power Scaling:}
+    $$Bi = \frac{h L_c}{k_r} \approx 0.06\text{ (air) to }0.60\text{ (liquid)}, \qquad Ri = \frac{Gr}{Re_D^2} \approx 0.05 \ll 1\text{ (buoyancy negligible)}$$
+    $$W_{\mathrm{pump}} = \Delta P \cdot A_{\mathrm{in}} v_{\mathrm{in}} \propto v_{\mathrm{in}}^{2.7\text{--}3.0} \quad (\text{cubic penalty past Pareto knee})$$
+\end{enumerate}
+
+\subsection{``Numbers at Your Fingertips'' Sheet (Keep Ready Before Entering Interview Room)}
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{3.8cm} p{5.5cm} p{6.2cm}}
+\toprule
+\rowcolor{deepnavy}
+\textbf{\color{white}Topic} & \textbf{\color{white}Exact Numbers to Quote} & \textbf{\color{white}Physics / Why Interviewers Ask} \\
+\midrule
+Cell \& Pack Specs & 18650 ($r=9\ \mathrm{mm}$, $H=65\ \mathrm{mm}$, $3.0\ \mathrm{Ah}$, $R_{\mathrm{int}}=0.02\ \Omega$, $\rho=2700$, $C_p=1100$) & Distinguishes active core properties from steel can ($0.25\ \mathrm{mm}$ can omitted: negligible $R_{\mathrm{th}}$). \\
+Baseline 2C Thermal & $T_{\mathrm{amb}} = 298.15\ \mathrm{K}$; $t=1500\ \mathrm{s}$: $T_{\max} = 315.80\ \mathrm{K}$ (Dom 9), $T_{\min} = 307.29\ \mathrm{K}$ (Dom 4 peak $308.66\ \mathrm{K}$), $\Delta T = 8.50\ \mathrm{K}$ & Crosses $\Delta T = 5\ \mathrm{K}$ at $t = 965\ \mathrm{s}$; proves $\Delta T$ fails earlier than $T_{\max}$ in air-cooled packs! \\
+Flow Bypass Mechanism & $v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$ $\rightarrow$ interior gaps $\sim 0.4\ \mathrm{m/s}$, lateral bypass $U_{\max} = 1.144\ \mathrm{m/s}$, Col 2 wake $< 0.05\ \mathrm{m/s}$ & Explains why center trailing \textbf{Domain 9 (R3, C2)} is hottest rather than outer corner cells. \\
+Mesh \& Solver Credibility & Normal ($107,356$ elems) vs.\ Fine ($173,270$): $\varepsilon = 0.031\%$; MUMPS LU replaces stalled GCRO-DR & Shows solver debugging skill (aspect-ratio \texttt{bl1} prism layers + saddle-point LU). \\
+High-Speed Turbulence & Laminar stalls $> 0.20\ \mathrm{m/s}$ ($U_{\max} = 2.25\ \mathrm{m/s}$, $Re_D = 230.8$); RANS $k\text{-}\varepsilon$ solves $0.20\text{--}0.50\ \mathrm{m/s}$ & Shows awareness of unsteady von K\'arm\'an wake shedding transition in tube banks. \\
+Design Recommendation & $S_{\mathrm{gap}} = 3\text{--}5\ \mathrm{mm}$ + $v_{\mathrm{in}} = 0.20\text{--}0.30\ \mathrm{m/s}$ ($T_{\max} \le 311.89\ \mathrm{K}$, $W_{\mathrm{pump}} = 2.1\text{--}7.7\ \mathrm{mW}$) & Quantifies optimal EV air BTMS trade-off vs.\ liquid cooling transition ($\ge 3\text{--}4\text{C}$, $h \ge 75$). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+\section{Tough Interview Questions \& Defensible Answers (Based on Completed Work)}
+
+\noindent\textbf{Q1: How did your model numbers change when you audited the earlier COMSOL file, and why did that matter?}\\
+\emph{Answer:} In the earlier draft file, COMSOL's default $293.15\ \mathrm{K}$ remained active on \texttt{ht/init1} and inlet \texttt{ht/ifl1}, making 2C appear to peak near $\sim 311\ \mathrm{K}$, and battery conductivity was scalar $1.5\ \mathrm{W/(m\cdot K)}$. Auditing and fixing $T_{\mathrm{init}} = T_{\mathrm{inlet}} = T_{\mathrm{amb}} = 298.15\ \mathrm{K}$ plus orthotropic $\mathrm{diag}(1.5, 1.5, 30)\ \mathrm{W/(m\cdot K)}$ established the true physical baseline ($T_{\max} = 315.80\ \mathrm{K}$, $\Delta T = 8.50\ \mathrm{K}$ at $1500\ \mathrm{s}$) and proved baseline $0.10\ \mathrm{m/s}$ air violates both $\Delta T < 5\ \mathrm{K}$ and the $40\,^\circ\mathrm{C}$ target without optimization.
+
+\medskip
+\noindent\textbf{Q2: Why did you need both Laminar and RANS $k$-$\varepsilon$ in Study D, and why was RANS $2\ \mathrm{K}$ warmer at $0.20\ \mathrm{m/s}$?}\\
+\emph{Answer:} Above $v_{\mathrm{in}} = 0.20\ \mathrm{m/s}$, gap acceleration hits $2.25\ \mathrm{m/s}$ ($Re_{\mathrm{gap}} > 2500$) and enters periodic wake vortex shedding, where no steady laminar solution exists. Switching to RANS $k$-$\varepsilon$ stabilizes $0.20\text{--}0.50\ \mathrm{m/s}$. Overlapping both at $0.20\ \mathrm{m/s}$ revealed $T_{\max} = 311.75\ \mathrm{K}$ (Laminar) vs.\ $313.81\ \mathrm{K}$ (RANS) because standard wall-function $k$-$\varepsilon$ slightly over-damps near-wall heat transfer at low transitional $Re_D = 230.8$, giving a conservative upper bound before dropping cleanly to $309.45\ \mathrm{K}$ at $0.50\ \mathrm{m/s}$.
+
+\medskip
+\noindent\textbf{Q3: If widening $S_{\mathrm{gap}}$ helps cooling, why didn't $7\ \mathrm{mm}$ beat $5\ \mathrm{mm}$?}\\
+\emph{Answer:} Going from $1\ \mathrm{mm}$ to $5\ \mathrm{mm}$ relieves viscous choking, cutting $\Delta P$ by $83\%$ ($1.31 \rightarrow 0.22\ \mathrm{Pa}$) and lowering $T_{\max}$ from $317.93\ \mathrm{K}$ to $314.00\ \mathrm{K}$. At $7\ \mathrm{mm}$, however, fixed inlet velocity ($0.10\ \mathrm{m/s}$) produces weaker Venturi gap acceleration between cylinders, causing $T_{\max}$ to rebound to $314.56\ \mathrm{K}$ while expanding module footprint by $+73\%$ ($32.5 \rightarrow 56.3\ \mathrm{cm^2}$). Hence $S_{\mathrm{gap}} = 3\text{--}5\ \mathrm{mm}$ is the true thermo-volumetric optimum.
+
+\medskip
+\noindent\textbf{Q4: Can air cooling handle 4C fast discharge if we just use a bigger blower?}\\
+\emph{Answer:} Study C directly disproves that: even at extreme convective coefficients ($h = 75\text{--}200\ \mathrm{W/(m^2\cdot K)}$), 4C discharge ($2.88\ \mathrm{W/cell}$) stabilizes at $310.79\text{--}304.33\ \mathrm{K}$ only because liquid-level HTCs overcome air limits---and internal radial conduction ($k_r = 1.5\ \mathrm{W/(m\cdot K)}$) creates a saturating core-to-surface drop ($\Delta T_{\mathrm{rad}} = 2.45\ \mathrm{K}$). Reaching $h \ge 75\ \mathrm{W/(m^2\cdot K)}$ in air requires impractical blower noise and pumping penalties, so $\ge 3\text{--}4\text{C}$ fast-charging EV modules require liquid cold plates or dielectric immersion.
+
+\end{document}

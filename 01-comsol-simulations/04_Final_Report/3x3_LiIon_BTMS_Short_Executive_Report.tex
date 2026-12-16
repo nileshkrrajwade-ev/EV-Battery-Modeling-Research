@@ -1,0 +1,110 @@
+\documentclass[10.5pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{array}
+
+\definecolor{navy}{HTML}{1B325F}
+\definecolor{crimson}{HTML}{B40000}
+\definecolor{cream}{HTML}{FFF6D6}
+\definecolor{goldline}{HTML}{C8A200}
+\definecolor{iceblue}{HTML}{EAF0FA}
+
+\hypersetup{colorlinks=true, linkcolor=navy, urlcolor=navy, citecolor=navy}
+\titleformat{\section}{\large\bfseries\color{crimson}}{\thesection.}{0.5em}{}[\color{navy}\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{navy}}{\thesubsection}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{navy}{CART, IIT Delhi --- Nilesh Kumar Rajwade (2025CTE2572)}}
+\rhead{\small\textcolor{gray}{3$\times$3 18650 BTMS (COMSOL 6.3)}}
+\cfoot{\small Page \thepage}
+
+\begin{document}
+
+% Compact Letterhead Banner
+\noindent
+\begin{minipage}[c]{0.12\textwidth}
+    \includegraphics[width=1.45cm]{/Users/nileshkumarrajwade/.gemini/antigravity/brain/c9d037d1-8d03-4b09-8629-bb0924a88c64/scratch/iitd_logo.png}
+\end{minipage}
+\begin{minipage}[c]{0.87\textwidth}
+    {\large\bfseries\color{navy} Indian Institute of Technology Delhi}\\[-1pt]
+    {\normalsize\bfseries\color{crimson} Centre for Automotive Research and Tribology (CART)}\\[3pt]
+    {\Large\bfseries 3D Conjugate Heat Transfer \& Parametric BTMS Optimization of a $3\times 3$ 18650 Li-Ion Module --- Executive Short Report}\\[3pt]
+    {\small \textbf{Author:} Nilesh Kumar Rajwade (2025CTE2572) \quad|\quad \textbf{Guidance:} Prof.\ Saurabh Saxena \quad|\quad \textbf{Platform:} COMSOL Multiphysics 6.3}
+\end{minipage}
+\vspace{0.2cm}
+\noindent\rule{\textwidth}{1.2pt}
+
+\begin{tcolorbox}[colback=iceblue, colframe=navy, arc=2mm, left=6pt, right=6pt, top=5pt, bottom=5pt]
+\textbf{Project Brief:} This short technical report distills the complete 3D Conjugate Heat Transfer (CHT) simulation, model audit, mesh convergence, and four-study parametric optimization conducted solely on an air-cooled $3\times 3$ cylindrical 18650 Li-ion module ($r = 9\ \mathrm{mm}$, $H = 65\ \mathrm{mm}$, $3.0\ \mathrm{Ah}$, $R_{\mathrm{int}} = 0.02\ \Omega$), extending Samarasinghe et al.\ (2020) toward multi-objective cooling-vs-pumping Pareto design.
+\end{tcolorbox}
+
+\section{Model Audit, Numerical Verification \& Governing Physics}
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+    \item \textbf{Critical Audit Fixes Applied to Original \texttt{.mph}:} Corrected default initial/inlet temperatures (\texttt{Tinit}, \texttt{Tustr}) from $293.15\ \mathrm{K}$ to $T_{\mathrm{amb}} = 298.15\ \mathrm{K}$, replaced isotropic cell conductivity $k = 1.5\ \mathrm{W/(m\cdot K)}$ with orthotropic jelly-roll tensor $\mathbf{k} = \mathrm{diag}(1.5,\, 1.5,\, 30)\ \mathrm{W/(m\cdot K)}$, and eliminated stale cached table evaluations by querying \texttt{dset1} directly.
+    \item \textbf{Two-Step Decoupled Solver:} Step 1 resolves steady 3D Navier--Stokes flow using \textbf{Direct MUMPS LU} (bypassing iterative GCRO-DR stagnation in $2\ \mathrm{mm}$ high-aspect-ratio prism boundary layers); Step 2 integrates transient solid--fluid energy over $0\text{--}1800\ \mathrm{s}$. Above $v_{\mathrm{in}} = 0.20\ \mathrm{m/s}$, wake vortex shedding stalls steady laminar solves, requiring a smooth switch to \textbf{RANS $k\text{-}\varepsilon$}.
+    \item \textbf{Mesh Independence:} Refining from Normal ($107,356$ elements; $T_{\max} = 315.73\ \mathrm{K}$, $\Delta P = 0.7200\ \mathrm{Pa}$) to Fine ($173,270$ elements; $T_{\max} = 315.83\ \mathrm{K}$, $\Delta P = 0.7005\ \mathrm{Pa}$) shifts $T_{\max}(1500\ \mathrm{s})$ by only $0.098\ \mathrm{K}$ ($\varepsilon = 0.031\% < 1.0\%$).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Consolidated Summary of Validated Baseline \& Parametric Optimization Studies (A--D)}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{3.4cm} p{3.8cm} p{4.2cm} p{4.5cm}}
+\toprule
+\textbf{Study / Case} & \textbf{Swept Parameter} & \textbf{Key Quantitative Outcome} & \textbf{Engineering Decision / Insight} \\
+\midrule
+\textbf{Baseline 1C vs.\ 2C} & $I_{\mathrm{app}} = 3\ \mathrm{A}$ vs.\ $6\ \mathrm{A}$ ($v_{\mathrm{in}} = 0.10\ \mathrm{m/s}$) & 1C: $302.55\ \mathrm{K}$, $\Delta T = 2.11\ \mathrm{K}$. 2C: $T_{\max} = 315.80\ \mathrm{K}$ (318.23 K @ 1800s), $\Delta T = 8.50\ \mathrm{K}$ & Center-trailing \textbf{Domain 9 (R3,C2)} is hottest; \textbf{Domain 4 (R1,C3)} is coolest ($308.66\ \mathrm{K}$) due to $1.14\ \mathrm{m/s}$ side bypass. \\
+\textbf{Study A: C-Rate} & $0.5\text{C}\text{--}7.5\text{C}$ ($1.5\text{--}22.5\ \mathrm{A}$) & $T_{\max}(1500\ \mathrm{s})$: $299.25\ \mathrm{K}$ (0.5C) $\rightarrow$ $338.05\ \mathrm{K}$ (3C) $\rightarrow$ $369.61\ \mathrm{K}$ (4C) $\rightarrow$ $558.78\ \mathrm{K}$ (cont.\ 7.5C) & $Q \propto I^2 R$; air @ $0.10\ \mathrm{m/s}$ suffices only up to $\sim 2\text{C}$; confirms literature 7.5C ($346\ \mathrm{K}$) relied on cyclic pulse rest. \\
+\textbf{Study B: Spacing} & $S_{\mathrm{gap}} = 1, 2, 3, 5, 7\ \mathrm{mm}$ (2C) & $T_{\max}$ drops $317.93 \rightarrow 314.00\ \mathrm{K}$ ($5\ \mathrm{mm}$), $\Delta T$ drops $41\%$ ($5.84\ \mathrm{K}$), $\Delta P$ drops $83\%$ ($0.219\ \mathrm{Pa}$) & Optimal compact window at \textbf{$S_{\mathrm{gap}} = 3\text{--}5\ \mathrm{mm}$}; $7\ \mathrm{mm}$ rebounds to $314.56\ \mathrm{K}$ while expanding area $+73\%$. \\
+\textbf{Study C: Surface $h$} & $h = 5\text{--}200\ \mathrm{W/(m^2\cdot K)}$ (2C--4C) & At 2C, $h = 20$ gives $307.32\ \mathrm{K}$; 4C needs $h \ge 75$ ($310.79\ \mathrm{K}$). Above $h \approx 75$, radial $\Delta T_{\mathrm{rad}}$ saturates. & Forced air handles 2C--3C; $\ge 4\text{C}$ needs liquid cooling; internal $k_r = 1.5\ \mathrm{W/(m\cdot K)}$ caps gain past $h \approx 75\ \mathrm{W/(m^2\cdot K)}$. \\
+\textbf{Study D: Velocity} & $v_{\mathrm{in}} = 0.05\text{--}0.50\ \mathrm{m/s}$ (Laminar + RANS) & $\Delta P$: $0.22 \rightarrow 15.02\ \mathrm{Pa}$; $W_{\mathrm{pump}}$: $0.046 \rightarrow 31.24\ \mathrm{mW}$. Pareto knee @ $0.20\text{--}0.30\ \mathrm{m/s}$ ($311.75\text{--}311.89\ \mathrm{K}$, $2.10\text{--}7.71\ \mathrm{mW}$). & Optimal BTMS fan speed is $0.20\text{--}0.30\ \mathrm{m/s}$; achieving $\Delta T < 5\ \mathrm{K}$ requires $v_{\mathrm{in}} \ge 0.40\ \mathrm{m/s}$ ($4.99\ \mathrm{K}$, $16.84\ \mathrm{mW}$). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+\section{Visual Synthesis of Primary Findings}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig04_COMSOL_2C_Temp_Streamlines_1500s.png}
+        \caption*{\small \textbf{(a)} Baseline 2C 3D contours ($307.29\text{--}315.80\ \mathrm{K}$) \& streamlines.}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig14_Cell_Matrix_Heatmap.png}
+        \caption*{\small \textbf{(b)} Cell-by-cell peak matrix identifying Domain 9 hotspot.}
+    \end{minipage}\\[8pt]
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig08_Tmax_vs_Cell_Spacing.png}
+        \caption*{\small \textbf{(c)} Inter-cell gap $S_{\mathrm{gap}}$ optimization ($3\text{--}5\ \mathrm{mm}$ optimum).}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{/Users/nileshkumarrajwade/Desktop/COMSOL_Project/3x3_BTMS_Complete_Project/03_Figures_and_Plots/Fig13_Cooling_vs_Pumping_Pareto.png}
+        \caption*{\small \textbf{(d)} Cooling vs.\ fan pumping power Pareto front.}
+    \end{minipage}
+\end{figure}
+
+\section{Key Engineering Design Guidelines \& Practical Learnings}
+\begin{enumerate}[leftmargin=1.4em, itemsep=3pt]
+    \item \textbf{Maldistribution Suppresses Center Cooling:} Even in a symmetric in-line $3\times 3$ pack, $2\ \mathrm{mm}$ side clearances create $1.14\ \mathrm{m/s}$ bypass jets that over-cool outer columns while starving center trailing cell Domain 9 ($315.80\ \mathrm{K}$ at $1500\ \mathrm{s}$, $\Delta T = 8.50\ \mathrm{K}$). Mitigating bypass (via flow deflectors or staggered layouts) is more energy-efficient than blindly increasing blower speed.
+    \item \textbf{Recommended Module Specification (2C Duty):} Set inter-cell spacing to \textbf{$S_{\mathrm{gap}} = 3\text{--}5\ \mathrm{mm}$} and inlet air velocity to \textbf{$v_{\mathrm{in}} = 0.20\text{--}0.30\ \mathrm{m/s}$}, holding peak cell temperature safely within $30\text{--}40\,^\circ\mathrm{C}$ ($< 312\ \mathrm{K}$) at $< 8\ \mathrm{mW}$ parasitic fan power per $3\times 3$ sub-module.
+    \item \textbf{Internal Conduction Ceiling for Fast Charging:} Once $h > 75\ \mathrm{W/(m^2\cdot K)}$, external convection no longer controls core temperature because low radial jelly-roll conductivity ($k_r = 1.5\ \mathrm{W/(m\cdot K)}$) creates an asymptotic internal thermal bottleneck ($\Delta T_{\mathrm{rad}} = 2.45\ \mathrm{K}$ at 4C).
+    \item \textbf{Simulation Best Practices:} Always verify default physics node temperatures (\texttt{Tinit}, \texttt{Tustr}), configure anisotropic conductivity tensors for wound cells, confirm mesh independence ($< 1\%$), and transition steady laminar CFD to RANS when gap Reynolds numbers enter wake-shedding regimes ($v_{\mathrm{in}} \ge 0.20\ \mathrm{m/s}$).
+\end{enumerate}
+
+\end{document}
