@@ -31,7 +31,7 @@ I am an M.Tech scholar in **Electric Mobility** at the **Indian Institute of Tec
 ### Indian Oil Corporation Limited (IOCL), R&D Centre — Faridabad
 **Auto Research Department | Industrial Trainee** *(June 2026 – August 2026)*
 * **Project:** *Development & Validation of a MATLAB/Simulink 2-RC Equivalent Circuit Model (ECM)* for Li-ion battery pack applications (certified project on NMC battery pack).
-* **Core Focus & Learning:** Built and validated a **2-RC Equivalent Circuit Model** workflow in **MATLAB/Simulink**, focusing on dynamic voltage-polarization representation, RC parameter identification methodology, and model-validation pipelines. Technical reports are archived in [`08-iocl-internship`](./08-iocl-internship) *(raw cell datasets are not included)*.
+* **Core Focus & Learning:** Built and validated a **2-RC Equivalent Circuit Model** workflow in **MATLAB/Simulink**, focusing on dynamic voltage-polarization representation, RC parameter identification methodology, and model-validation pipelines. Technical reports and certificate are archived in [`08-iocl-internship`](./08-iocl-internship) *(raw cell datasets are not included)*.
 
 ---
 
@@ -59,7 +59,9 @@ I am an M.Tech scholar in **Electric Mobility** at the **Indian Institute of Tec
 | **[`05-hybrid-characterization`](./05-hybrid-characterization)** | **Hybrid EV Powertrain & Energy Analysis:** Speed–torque performance, BSFC, efficiency mapping, and EV/HEV energy optimization (`CTP-7002`) | `Completed` |
 | **[`06-thesis`](./06-thesis)** | **M.Tech Project (MTP) Thesis:** *Voltage Hysteresis & Experimental Characterisation of Li-Ion Batteries* — [`phase-1-midterm-report`](./06-thesis/phase-1-midterm-report) (submitted) & [`phase-2-final-thesis`](./06-thesis/phase-2-final-thesis) (ongoing) | `50% Done` |
 | **[`07-publications`](./07-publications)** | **Research Publications:** Peer-reviewed journal papers archived in PDF | `Completed` |
-| **[`08-iocl-internship`](./08-iocl-internship)** | **IOCL R&D Industrial Internship:** Development & validation of a 2-RC Equivalent Circuit Model (ECM) in MATLAB/Simulink (`Nilesh_Internship_Report_IOCL.pdf`, `IOCL_Internship_Report_with_TOC.docx`) | `Completed` |
+| **[`08-iocl-internship`](./08-iocl-internship)** | **IOCL R&D Industrial Internship:** Development & validation of a 2-RC Equivalent Circuit Model (ECM) in MATLAB/Simulink (`Nilesh_Internship_Report_IOCL.pdf`, `IOCL_Internship_Report_with_TOC.docx`, Certificate) | `Completed` |
+| **[`09-work_experience`](./09-work_experience)** | **Industry Work Experience:** Experience certificate from V-Access India Pvt. Ltd. (Engineer, Quality & Engineering Dept., Jan 2021 – Sep 2024) | `Completed` |
+| **[`10-Achievements & Conferences`](./10-Achievements%20%26%20Conferences)** | **Achievements, Training & Conferences:** Certificates from SAIL Bhilai Steel Plant (2014, 2016), 102nd Indian Science Congress, IEI National Convention, ICRTSE-2016, JKIE, and Saakshar Bharat | `Completed` |
 
 > **Note:** Large COMSOL binary files (`*.mph` > 50 MB, including `01-comsol-simulations/01_COMSOL_Models/3x3_Battery_CHT_Validated.mph` at 172 MB) are excluded via `.gitignore` to comply with GitHub's 100 MB file limit.
 
@@ -99,4 +101,5 @@ My MTP integrates **experimental battery characterization**, **temperature-sensi
 * **Looking for experimental & ML reports?** Browse folders `02` through `05` for PDF technical reports and characterization studies.
 * **Looking for MTP progress?** Open [`06-thesis/phase-1-midterm-report`](./06-thesis/phase-1-midterm-report) for the completed half-report.
 * **Looking for published papers?** Open [`07-publications`](./07-publications) for archived publications.
-* **Looking for industrial internship work?** Open [`08-iocl-internship`](./08-iocl-internship) for the IOCL R&D 2-RC ECM modeling reports.
+* **Looking for industrial internship & work experience?** Open [`08-iocl-internship`](./08-iocl-internship) and [`09-work_experience`](./09-work_experience) for reports and experience certificates.
+* **Looking for conference & training certificates?** Open [`10-Achievements & Conferences`](./10-Achievements%20%26%20Conferences).
