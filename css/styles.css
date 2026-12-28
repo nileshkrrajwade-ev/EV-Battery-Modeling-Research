@@ -15,7 +15,7 @@ html {
 
 body {
   font-family: 'Space Grotesk', sans-serif;
-  background: #041519;
+  background: #041122;
   color: #fff;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
@@ -23,8 +23,8 @@ body {
 }
 
 ::selection {
-  background: #2dd4bf;
-  color: #041519;
+  background: #65d443;
+  color: #041122;
 }
 
 /* ==========================================================================
@@ -69,7 +69,7 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to right, rgba(4, 21, 25, 0.94) 0%, rgba(4, 21, 25, 0.78) 78%, rgba(4, 21, 25, 0) 100%);
+  background: linear-gradient(to right, rgba(4, 17, 34, 0.96) 0%, rgba(4, 17, 34, 0.82) 78%, rgba(4, 17, 34, 0) 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
   z-index: -1;
@@ -125,9 +125,9 @@ body {
   font-family: monospace;
   font-size: 0.7rem;
   letter-spacing: 0.06em;
-  color: #9ca3af;
-  border: 1px solid rgba(0, 229, 255, 0.25);
-  background: rgba(0, 229, 255, 0.05);
+  color: #cbd5e1;
+  border: 1px solid rgba(101, 212, 67, 0.38);
+  background: rgba(56, 189, 248, 0.08);
   padding: 0.25rem 0.55rem;
   border-radius: 4px;
 }
@@ -137,7 +137,7 @@ body {
    ========================================================================== */
 .blinking-cursor {
   font-weight: bold;
-  color: #00e5ff;
+  color: #65d443;
   animation: blink 1s step-end infinite;
 }
 
@@ -199,7 +199,7 @@ body {
 }
 
 .hero-contact-link:hover {
-  color: #00e5ff;
+  color: #65d443;
 }
 
 .hero-contact-link svg {
@@ -214,13 +214,13 @@ body {
 }
 
 /* ==========================================================================
-   3B. HERO RIGHT — CLEAN ENERGY EV CHARGING & BESS HUB BACKGROUND
+   3B. HERO RIGHT — CLEAN ENERGY ROYAL NAVY EV & BESS BACKGROUND
    ========================================================================== */
 .hero-right {
   position: relative;
   width: 64%;
   min-height: 100dvh;
-  background: #041519 url('../assets/images/ev-charging-bess-hub.jpg') 68% center / cover no-repeat;
+  background: #041122 url('../assets/images/ev-clean-energy-navy-hero.jpg') 66% center / cover no-repeat;
   overflow: hidden;
   z-index: 1;
 }
@@ -228,8 +228,8 @@ body {
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(4, 21, 25, 0.96) 0%, transparent 28%),
-              linear-gradient(to bottom, rgba(4, 21, 25, 0.45) 0%, transparent 18%);
+  background: linear-gradient(to top, rgba(4, 17, 34, 0.98) 0%, rgba(4, 17, 34, 0.35) 14%, transparent 32%),
+              linear-gradient(to bottom, rgba(4, 17, 34, 0.42) 0%, transparent 18%);
   z-index: 10;
   pointer-events: none;
 }
@@ -240,7 +240,7 @@ body {
   bottom: 0;
   left: 0;
   width: 34%;
-  background: linear-gradient(to right, rgba(4, 21, 25, 0.98) 0%, rgba(4, 21, 25, 0.58) 48%, transparent 100%);
+  background: linear-gradient(to right, rgba(4, 17, 34, 0.98) 0%, rgba(4, 17, 34, 0.58) 48%, transparent 100%);
   z-index: 20;
   pointer-events: none;
 }
@@ -405,7 +405,7 @@ body {
 
 .read-more-btn:hover .read-more-text,
 .read-more-btn:hover .read-more-icon {
-  color: #00e5ff;
+  color: #65d443;
 }
 
 @keyframes bounce {
@@ -420,7 +420,7 @@ body {
   position: relative;
   z-index: 10;
   width: 100%;
-  background: linear-gradient(to bottom, rgba(4, 21, 25, 0) 0%, rgba(4, 21, 25, 0.88) 120px, rgba(4, 21, 25, 0.95) 100%);
+  background: linear-gradient(to bottom, rgba(4, 17, 34, 0) 0%, rgba(4, 17, 34, 0.90) 120px, rgba(4, 17, 34, 0.97) 100%);
   padding: 5.5rem clamp(1.25rem, 5vw, 5.5rem);
 }
 
@@ -451,7 +451,7 @@ body {
   content: '';
   width: 4px;
   height: 1.15em;
-  background: #00e5ff;
+  background: linear-gradient(to bottom, #38bdf8, #65d443);
   border-radius: 2px;
   display: inline-block;
 }
@@ -485,8 +485,8 @@ body {
 }
 
 .card {
-  background: rgba(8, 29, 35, 0.88);
-  border: 1px solid rgba(45, 212, 191, 0.16);
+  background: rgba(9, 26, 52, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.2);
   border-radius: 10px;
   padding: 1.35rem;
   display: flex;
@@ -496,9 +496,9 @@ body {
 }
 
 .card:hover {
-  border-color: rgba(45, 212, 191, 0.55);
+  border-color: rgba(101, 212, 67, 0.65);
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(45, 212, 191, 0.12);
+  box-shadow: 0 12px 32px rgba(56, 189, 248, 0.16);
 }
 
 .project-link {
@@ -511,13 +511,13 @@ body {
 }
 
 .project-link:hover {
-  color: #00e5ff;
+  color: #65d443;
 }
 
 .date-tag {
   font-family: monospace;
   font-size: 0.75rem;
-  color: #00e5ff;
+  color: #38bdf8;
   letter-spacing: 0.04em;
 }
 
@@ -544,17 +544,17 @@ body {
 .chip-link {
   font-family: monospace;
   font-size: 0.72rem;
-  color: #00e5ff;
+  color: #65d443;
   text-decoration: none;
-  border: 1px solid rgba(0, 229, 255, 0.35);
+  border: 1px solid rgba(101, 212, 67, 0.42);
   padding: 0.25rem 0.6rem;
   border-radius: 4px;
   transition: background 0.2s, color 0.2s;
 }
 
 .chip-link:hover {
-  background: #00e5ff;
-  color: #000;
+  background: #65d443;
+  color: #041122;
 }
 
 .thumb-frame {
@@ -592,7 +592,7 @@ body {
   font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #00e5ff;
+  color: #38bdf8;
   margin-bottom: 0.3rem;
 }
 
@@ -624,7 +624,7 @@ body {
   font-family: monospace;
   font-size: 0.82rem;
   font-weight: 700;
-  color: #00e5ff;
+  color: #65d443;
   flex-shrink: 0;
   padding-top: 0.15rem;
 }
@@ -638,12 +638,12 @@ body {
 .ach-text a {
   color: #fff;
   text-decoration: none;
-  border-bottom: 1px dashed rgba(0, 229, 255, 0.5);
+  border-bottom: 1px dashed rgba(56, 189, 248, 0.55);
   transition: color 0.2s;
 }
 
 .ach-text a:hover {
-  color: #00e5ff;
+  color: #65d443;
 }
 
 /* Contact Card */
@@ -674,7 +674,7 @@ body {
 .contact-value {
   font-family: monospace;
   font-size: 0.84rem;
-  color: #00e5ff;
+  color: #38bdf8;
   text-decoration: none;
   text-align: right;
   word-break: break-all;
@@ -690,8 +690,8 @@ body {
 .footer-ribbon {
   position: relative;
   z-index: 10;
-  border-top: 1px solid rgba(45, 212, 191, 0.16);
-  background: rgba(3, 16, 20, 0.96);
+  border-top: 1px solid rgba(56, 189, 248, 0.2);
+  background: rgba(3, 13, 27, 0.96);
   padding: 1.15rem clamp(1.25rem, 5vw, 5.5rem);
   display: flex;
   justify-content: space-between;
@@ -725,7 +725,7 @@ body {
     width: 100%;
     height: 30%;
     bottom: auto;
-    background: linear-gradient(to bottom, rgba(4, 21, 25, 0.88) 0%, transparent 100%);
+    background: linear-gradient(to bottom, rgba(4, 17, 34, 0.88) 0%, transparent 100%);
   }
 
   .hero-left {

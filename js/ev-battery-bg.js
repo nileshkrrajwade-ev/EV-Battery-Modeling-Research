@@ -74,7 +74,7 @@
       ctx.clearRect(0, 0, width, height);
 
       // Subtle engineering grid
-      ctx.strokeStyle = 'rgba(0, 229, 255, 0.035)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.04)';
       ctx.lineWidth = 1;
       const step = 64;
       for (let x = 0; x < width; x += step) {
@@ -100,7 +100,7 @@
           const dist = Math.hypot(dx, dy);
           if (dist < 245) {
             const alpha = (1 - dist / 245) * 0.14;
-            ctx.strokeStyle = `rgba(0, 229, 255, ${alpha.toFixed(3)})`;
+            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
             ctx.beginPath();
             ctx.moveTo(n1.x, n1.y);
             ctx.lineTo(n2.x, n2.y);
@@ -116,12 +116,12 @@
         const glow = 0.25 + 0.15 * Math.sin(tick + node.phase) + boost;
 
         if (node.type === 'cell') {
-          ctx.strokeStyle = `rgba(0, 229, 255, ${glow.toFixed(2)})`;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${glow.toFixed(2)})`;
           ctx.strokeRect(node.x - 6, node.y - 9, 12, 18);
-          ctx.fillStyle = `rgba(52, 211, 153, ${(glow * 0.7).toFixed(2)})`;
+          ctx.fillStyle = `rgba(101, 212, 67, ${(glow * 0.75).toFixed(2)})`;
           ctx.fillRect(node.x - 3, node.y - 12, 6, 3);
         } else {
-          ctx.fillStyle = `rgba(0, 229, 255, ${glow.toFixed(2)})`;
+          ctx.fillStyle = `rgba(56, 189, 248, ${glow.toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(node.x, node.y, 2.2, 0, Math.PI * 2);
           ctx.fill();
@@ -143,7 +143,7 @@
         const px = a.x + (b.x - a.x) * p.t;
         const py = a.y + (b.y - a.y) * p.t;
 
-        ctx.fillStyle = p.charging ? 'rgba(52, 211, 153, 0.75)' : 'rgba(0, 229, 255, 0.75)';
+        ctx.fillStyle = p.charging ? 'rgba(101, 212, 67, 0.8)' : 'rgba(56, 189, 248, 0.8)';
         ctx.beginPath();
         ctx.arc(px, py, 2.6, 0, Math.PI * 2);
         ctx.fill();
